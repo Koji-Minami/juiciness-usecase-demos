@@ -41,7 +41,10 @@ export function AppLayout() {
                 <span className="ml-2 inline-flex items-center rounded-full bg-gradient-to-r from-violet-600 to-blue-600 px-2.5 py-0.5 text-xs font-semibold text-white shadow-md shadow-violet-500/30">
                   Max Juiciness
                 </span>
-                <span className="juicy-live-dot ml-2 inline-block h-2.5 w-2.5 rounded-full bg-rose-500" />
+                <span
+                  className="juicy-live-dot ml-2 inline-block h-2.5 w-2.5 rounded-full bg-rose-500"
+                  {...specimenAttr('注意の競合', 'カーソル追従キラキラ', '操作対象以外が常に視界で動く')}
+                />
               </h1>
             </motion.div>
             <nav className="flex flex-wrap items-center gap-2">

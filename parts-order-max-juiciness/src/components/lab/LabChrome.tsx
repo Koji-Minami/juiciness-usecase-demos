@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
+import { useEffect } from 'react';
 import { juicyHover, juicyTap } from '../../lib/ui/JuicyButton';
 import { useJuicinessLab } from '../../lib/ui/lab/juicinessLabContext';
 import { Specimen } from '../../lib/ui/Specimen';
@@ -8,63 +9,45 @@ import { CursorTrail } from './CursorTrail';
 export function LabChrome() {
   const lab = useJuicinessLab();
 
+  useEffect(() => {
+    document.documentElement.dataset.annotation = lab.annotationMode ? 'on' : 'off';
+  }, [lab.annotationMode]);
+
   return (
     <>
       <CursorTrail />
       <AnnotationLayer />
 
-      {lab.annotationMode && (
-        <>
-          <Specimen
-            category="アクセシビリティの侵害"
-            name="reduced-motion無視"
-            harm="OSの動きを減らす設定でも演出が止まらない"
-            className="fixed top-16 left-4 z-[75] rounded-md border border-rose-300 bg-rose-50 px-2 py-1 text-[10px] font-bold text-rose-900 shadow"
+      {!lab.annotationMode && (
+        <Specimen
+          category="注意の競合"
+          name="演出メーター常時表示"
+          harm="作業中も計測値が視界の端で主張し続ける"
+          className="fixed top-36 right-4 z-[82]"
+        >
+          <div
+            className="rounded-xl border border-slate-300 bg-white/95 px-3 py-2 text-[11px] leading-relaxed text-slate-800 shadow-lg"
+            data-testid="juiciness-meter"
           >
-            reduced-motion 無視
-          </Specimen>
-          <Specimen
-            category="報酬のインフレ"
-            name="日常操作の紙吹雪"
-            harm="下書き保存やフィルタ適用でも祝福が発火する"
-            className="fixed top-16 left-44 z-[75] rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-[10px] font-bold text-amber-950 shadow"
-          >
-            日常操作でも紙吹雪
-          </Specimen>
-          <Specimen
-            category="注意の競合"
-            name="カーソル追従キラキラ"
-            harm="操作対象以外が常に視界で動く"
-            className="fixed top-16 right-4 z-[75] rounded-md border border-violet-300 bg-violet-50 px-2 py-1 text-[10px] font-bold text-violet-950 shadow"
-          >
-            カーソル追従
-          </Specimen>
-        </>
+            <p>
+              累積演出待ち <span className="font-bold tabular-nums">{lab.waitMs}</span> ms
+            </p>
+            <p>
+              無限アニメ <span className="font-bold tabular-nums">{lab.infiniteCount}</span> 個
+            </p>
+            <p>
+              祝福発火 <span className="font-bold tabular-nums">{lab.celebrationCount}</span> 回
+            </p>
+          </div>
+        </Specimen>
       )}
 
       <Specimen
-        category="注意の競合"
-        name="演出メーター常時表示"
-        harm="作業中も計測値が視界の端で主張し続ける"
-        className="fixed top-20 right-4 z-[76]"
+        category="アクセシビリティの侵害"
+        name="reduced-motion無視"
+        harm="OSの動きを減らす設定でも演出が止まらない"
+        className={`fixed right-4 z-[86] ${lab.annotationMode ? 'bottom-4' : 'bottom-[4.5rem]'}`}
       >
-        <div
-          className="rounded-xl border border-slate-300 bg-white/95 px-3 py-2 text-[11px] leading-relaxed text-slate-800 shadow-lg"
-          data-testid="juiciness-meter"
-        >
-          <p>
-            累積演出待ち <span className="font-bold tabular-nums">{lab.waitMs}</span> ms
-          </p>
-          <p>
-            無限アニメ <span className="font-bold tabular-nums">{lab.infiniteCount}</span> 個
-          </p>
-          <p>
-            祝福発火 <span className="font-bold tabular-nums">{lab.celebrationCount}</span> 回
-          </p>
-        </div>
-      </Specimen>
-
-      <div className="fixed right-4 bottom-4 z-[76]">
         <motion.button
           type="button"
           data-testid="annotation-mode-toggle"
@@ -75,7 +58,7 @@ export function LabChrome() {
         >
           注釈モード {lab.annotationMode ? 'ON' : 'OFF'}
         </motion.button>
-      </div>
+      </Specimen>
 
       <AnimatePresence>
         {lab.loading && (
@@ -204,9 +187,11 @@ export function FooterMarquee() {
       as="footer"
       className="overflow-hidden border-t border-violet-200 bg-gradient-to-r from-violet-50 via-white to-blue-50 py-2"
     >
-      <div className="juicy-marquee whitespace-nowrap text-sm font-semibold text-violet-800">
-        ✦ 東洋精機 部品発注 Max Juiciness 標本 ✦ 演出のための待ち時間があります ✦ 紙吹雪は日常操作でも出ます ✦
-        東洋精機 部品発注 Max Juiciness 標本 ✦ 演出のための待ち時間があります ✦ 紙吹雪は日常操作でも出ます ✦
+      <div className="juicy-footer-marquee overflow-hidden">
+        <div className="juicy-marquee whitespace-nowrap text-sm font-semibold text-violet-800" data-testid="footer-marquee">
+          ✦ 東洋精機 部品発注 Max Juiciness 標本 ✦ 演出のための待ち時間があります ✦ 紙吹雪は日常操作でも出ます ✦
+          東洋精機 部品発注 Max Juiciness 標本 ✦ 演出のための待ち時間があります ✦ 紙吹雪は日常操作でも出ます ✦
+        </div>
       </div>
     </Specimen>
   );

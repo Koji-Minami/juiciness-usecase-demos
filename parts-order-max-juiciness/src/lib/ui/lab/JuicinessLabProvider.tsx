@@ -17,7 +17,22 @@ function countInfiniteAnimations() {
 }
 
 export function JuicinessLabProvider({ children }: { children: ReactNode }) {
-  const [annotationMode, setAnnotationMode] = useState(false);
+  const [annotationMode, setAnnotationModeState] = useState(() => {
+    try {
+      return sessionStorage.getItem('parts-order-max-annotation') === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  const setAnnotationMode = (on: boolean) => {
+    setAnnotationModeState(on);
+    try {
+      sessionStorage.setItem('parts-order-max-annotation', on ? '1' : '0');
+    } catch {
+      /* ignore quota / private mode */
+    }
+  };
   const [waitMs, setWaitMs] = useState(0);
   const [infiniteCount, setInfiniteCount] = useState(0);
   const [celebrationCount, setCelebrationCount] = useState(0);

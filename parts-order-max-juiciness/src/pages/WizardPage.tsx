@@ -120,8 +120,8 @@ export function WizardPage() {
     setTransitioning(true);
     lab.addWait(WAIT_MS.wizard);
     burstMinorCelebration();
-    setStep((s) => Math.min(5, s + 1));
     window.setTimeout(() => {
+      setStep((s) => Math.min(5, s + 1));
       setTransitioning(false);
     }, WAIT_MS.wizard);
   };

@@ -61,7 +61,10 @@ export function OrderListPage() {
     >
       <ListSectionTitle />
 
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      <div
+        className="flex flex-wrap gap-2 border-b border-slate-200 pb-3"
+        {...specimenAttr('報酬のインフレ', '日常操作の紙吹雪', '下書き保存やフィルタ適用でも祝福が発火する')}
+      >
         {STATUS_FILTER_TABS.map((tab) => {
           const active = filter === tab.key;
           return (
