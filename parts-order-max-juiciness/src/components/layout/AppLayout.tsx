@@ -1,15 +1,17 @@
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { JuicyButton, juicyNavLinkClass, JuicyNavLink } from '../../lib/ui/JuicyButton';
+import { useSelectThenNavigate } from '../../lib/ui/selectThenNavigate';
 import { useOrders } from '../../context/OrderContext';
 
 export function AppLayout() {
   const { orders, resetDemoData } = useOrders();
   const location = useLocation();
+  const { pulling } = useSelectThenNavigate();
   const inspectionPendingCount = orders.filter((o) => o.status === '検収待ち').length;
 
-  const listActive = location.pathname === '/' || location.pathname.startsWith('/orders/');
   const newActive = location.pathname === '/orders/new';
+  const listActive = !newActive && (location.pathname === '/' || location.pathname.startsWith('/orders/'));
   const inspectionActive = location.pathname.startsWith('/inspection');
 
   return (
@@ -67,8 +69,15 @@ export function AppLayout() {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-6">
-        <Outlet />
+      <main className="mx-auto max-w-7xl overflow-x-hidden px-4 py-6">
+        <motion.div
+          key={location.pathname}
+          initial={pulling ? { x: '58vw', opacity: 0.35, rotate: 1.5 } : false}
+          animate={{ x: 0, opacity: 1, rotate: 0 }}
+          transition={{ type: 'spring', stiffness: 220, damping: 26, mass: 0.85 }}
+        >
+          <Outlet />
+        </motion.div>
       </main>
     </div>
   );

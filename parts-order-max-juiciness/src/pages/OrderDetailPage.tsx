@@ -6,7 +6,7 @@ import { JuicyButton } from '../lib/ui/JuicyButton';
 import { ApprovalTimeline } from '../components/orders/ApprovalTimeline';
 import { AttachmentList } from '../components/orders/AttachmentList';
 import { LineItemsTable } from '../components/orders/LineItemsTable';
-import { StatusBadge } from '../components/ui/StatusBadge';
+import { JuicyStatusHero } from '../components/ui/JuicyStatusHero';
 import { useOrders } from '../context/OrderContext';
 import type { PurchaseOrder } from '../types/order';
 import {
@@ -23,7 +23,7 @@ export function OrderDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
-  const { getOrder, upsertOrder } = useOrders();
+  const { orders, getOrder, upsertOrder } = useOrders();
   const order = id ? getOrder(id) : undefined;
 
   const [approveComment, setApproveComment] = useState('');
@@ -38,6 +38,14 @@ export function OrderDetailPage() {
       navigate(location.pathname, { replace: true, state: {} });
     }
   }, [location.pathname, location.state, navigate]);
+
+  useEffect(() => {
+    if (!id) return;
+    const current = orders.find((item) => item.id === id);
+    if (!current || !isApprovalComplete(current.approvalSteps)) return;
+    const timer = window.setTimeout(() => burstCelebration('approval'), 520);
+    return () => window.clearTimeout(timer);
+  }, [id]);
 
   if (!order) {
     return <PageNotFound />;
@@ -85,7 +93,7 @@ export function OrderDetailPage() {
       <FlowIn>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <DetailHeader order={order} />
-          <StatusBadge status={order.status} />
+          <JuicyStatusHero order={order} />
         </div>
       </FlowIn>
 
@@ -162,7 +170,10 @@ export function OrderDetailPage() {
 
       <section>
         <h3 className="mb-3 text-base font-semibold text-slate-900">承認タイムライン</h3>
-        <ApprovalTimeline steps={order.approvalSteps} />
+        <ApprovalTimeline
+          key={order.approvalSteps.map((step) => `${step.id}:${step.status}`).join('|')}
+          steps={order.approvalSteps}
+        />
       </section>
 
       {order.inspection && (

@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatedYen } from '../lib/ui/AnimatedYen';
 import { JuicyButton } from '../lib/ui/JuicyButton';
+import { requiredShakeClass } from '../lib/ui/selectThenNavigate';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { WizardProgress } from '../components/wizard/WizardProgress';
 import { ApprovalTimeline } from '../components/orders/ApprovalTimeline';
@@ -269,8 +270,8 @@ function WizardNav({
   );
 }
 
-function fieldClass() {
-  return 'mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm text-slate-900';
+function fieldClass(empty = false) {
+  return `mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm text-slate-900 ${requiredShakeClass(empty)}`;
 }
 
 function Step1({ draft, setDraft }: { draft: OrderDraft; setDraft: (d: OrderDraft) => void }) {
@@ -293,7 +294,7 @@ function Step1({ draft, setDraft }: { draft: OrderDraft; setDraft: (d: OrderDraf
         <label className="text-sm sm:col-span-2">
           件名 <span className="text-rose-600">*</span>
           <input
-            className={fieldClass()}
+            className={fieldClass(!draft.title.trim())}
             value={draft.title}
             onChange={(e) => setDraft({ ...draft, title: e.target.value })}
             placeholder="例: ACサーボモータ・ドライバ一式"
@@ -303,7 +304,7 @@ function Step1({ draft, setDraft }: { draft: OrderDraft; setDraft: (d: OrderDraf
         <label className="text-sm">
           製造指図番号 / 案件コード <span className="text-rose-600">*</span>
           <input
-            className={fieldClass()}
+            className={fieldClass(!draft.manufacturingOrderCode.trim())}
             value={draft.manufacturingOrderCode}
             onChange={(e) => setDraft({ ...draft, manufacturingOrderCode: e.target.value })}
             placeholder="MFG-2026-0842"
@@ -323,7 +324,7 @@ function Step1({ draft, setDraft }: { draft: OrderDraft; setDraft: (d: OrderDraf
           </span>
           {draft.supplierIsFreeInput ? (
             <input
-              className={fieldClass()}
+              className={fieldClass(!draft.supplierName.trim())}
               value={draft.supplierName}
               onChange={(e) => setDraft({ ...draft, supplierName: e.target.value, supplierId: '' })}
               placeholder="仕入先名を入力"
@@ -331,7 +332,7 @@ function Step1({ draft, setDraft }: { draft: OrderDraft; setDraft: (d: OrderDraf
             />
           ) : (
             <select
-              className={fieldClass()}
+              className={fieldClass(!draft.supplierName.trim())}
               value={draft.supplierId}
               data-testid="field-supplier"
               onChange={(e) => {
@@ -350,7 +351,7 @@ function Step1({ draft, setDraft }: { draft: OrderDraft; setDraft: (d: OrderDraf
         <label className="text-sm sm:col-span-2">
           納品先工場・ライン <span className="text-rose-600">*</span>
           <select
-            className={fieldClass()}
+            className={fieldClass(!draft.deliveryLocation.trim())}
             value={draft.deliveryLocation}
             onChange={(e) => setDraft({ ...draft, deliveryLocation: e.target.value })}
             data-testid="field-delivery"
@@ -366,7 +367,7 @@ function Step1({ draft, setDraft }: { draft: OrderDraft; setDraft: (d: OrderDraf
           希望納期 <span className="text-rose-600">*</span>
           <input
             type="date"
-            className={fieldClass()}
+            className={fieldClass(!draft.desiredDeliveryDate)}
             value={draft.desiredDeliveryDate}
             onChange={(e) => setDraft({ ...draft, desiredDeliveryDate: e.target.value })}
             data-testid="field-delivery-date"
@@ -481,13 +482,13 @@ function Step2({
                     <input className="w-28 rounded border border-slate-300 px-2 py-1" value={line.partCode} onChange={(e) => updateLine(line.id, { partCode: e.target.value })} />
                   </td>
                   <td className="p-1">
-                    <input className="min-w-[140px] rounded border border-slate-300 px-2 py-1" value={line.name} onChange={(e) => updateLine(line.id, { name: e.target.value })} data-testid="line-item-name" />
+                    <input className={`min-w-[140px] rounded border border-slate-300 px-2 py-1 ${requiredShakeClass(!line.name.trim())}`} value={line.name} onChange={(e) => updateLine(line.id, { name: e.target.value })} data-testid="line-item-name" />
                   </td>
                   <td className="p-1">
                     <input className="w-28 rounded border border-slate-300 px-2 py-1" value={line.modelNumber} onChange={(e) => updateLine(line.id, { modelNumber: e.target.value })} />
                   </td>
                   <td className="p-1">
-                    <input type="number" min={1} className="w-20 rounded border border-slate-300 px-2 py-1" value={line.quantity} onChange={(e) => updateLine(line.id, { quantity: Number(e.target.value) })} data-testid="line-item-qty" />
+                    <input type="number" min={1} className={`w-20 rounded border border-slate-300 px-2 py-1 ${requiredShakeClass(!(line.quantity > 0))}`} value={line.quantity} onChange={(e) => updateLine(line.id, { quantity: Number(e.target.value) })} data-testid="line-item-qty" />
                   </td>
                   <td className="p-1">
                     <select className="rounded border border-slate-300 px-2 py-1" value={line.unit} onChange={(e) => updateLine(line.id, { unit: e.target.value as LineItem['unit'] })}>
@@ -499,7 +500,7 @@ function Step2({
                     </select>
                   </td>
                   <td className="p-1">
-                    <input type="number" min={0} className="w-28 rounded border border-slate-300 px-2 py-1" value={line.unitPrice} onChange={(e) => updateLine(line.id, { unitPrice: Number(e.target.value) })} data-testid="line-item-price" />
+                    <input type="number" min={0} className={`w-28 rounded border border-slate-300 px-2 py-1 ${requiredShakeClass(!(line.unitPrice > 0))}`} value={line.unitPrice} onChange={(e) => updateLine(line.id, { unitPrice: Number(e.target.value) })} data-testid="line-item-price" />
                   </td>
                   <td className="p-1 tabular-nums text-right">{formatYen(line.quantity * line.unitPrice)}</td>
                   <td className="p-1">
@@ -589,7 +590,7 @@ function Step3({ draft, setDraft, subtotalExTax }: { draft: OrderDraft; setDraft
       <motion.div
         animate={dropBump ? { scale: [1, 1.04, 0.98, 1], borderColor: ['#cbd5e1', '#3b82f6', '#cbd5e1'] } : { scale: 1 }}
         transition={{ type: 'spring', stiffness: 420, damping: 16 }}
-        className="mt-4 rounded-xl border-2 border-dashed border-slate-300 bg-gradient-to-b from-slate-50 to-blue-50/30 p-8 text-center"
+        className={`mt-4 rounded-xl border-2 border-dashed border-slate-300 bg-gradient-to-b from-slate-50 to-blue-50/30 p-8 text-center ${requiredShakeClass(!draft.attachments.some((a) => a.category === '見積書'))}`}
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
           e.preventDefault();
@@ -688,7 +689,7 @@ function Step4({ draft, setDraft, totalInclTax }: { draft: OrderDraft; setDraft:
             <div key={step.id} className="flex flex-wrap items-center gap-2 rounded border border-slate-200 bg-white p-3">
               <span className="w-16 text-sm font-medium">{step.role}</span>
               <select
-                className="min-w-[200px] flex-1 rounded border border-slate-300 px-2 py-1.5 text-sm"
+                className={`min-w-[200px] flex-1 rounded border border-slate-300 px-2 py-1.5 text-sm ${requiredShakeClass(!step.approverEmployeeId)}`}
                 value={step.approverEmployeeId ?? ''}
                 onChange={(e) =>
                   setDraft({

@@ -16,6 +16,7 @@ export function StatusBadge({ status }: { status: OrderStatus }) {
       initial={{ scale: 0.85, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ type: 'spring', stiffness: 500, damping: 24 }}
+      whileHover={{ scale: 1.12, rotate: -2 }}
       className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shadow-sm ${styles[status]}`}
     >
       {status}

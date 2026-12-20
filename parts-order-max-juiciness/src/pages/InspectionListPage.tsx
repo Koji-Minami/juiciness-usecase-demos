@@ -1,12 +1,15 @@
+import { motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { useOrders } from '../context/OrderContext';
+import { interceptPlainClick, rowFromEventTarget, useSelectThenNavigate } from '../lib/ui/selectThenNavigate';
 import { calculateTotals, formatDate, formatYen } from '../utils/totals';
 
 export function InspectionListPage() {
   const { orders } = useOrders();
   const [query, setQuery] = useState('');
+  const { selectedId, go } = useSelectThenNavigate();
 
   const pending = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -23,7 +26,12 @@ export function InspectionListPage() {
   const totalInclTax = pending.reduce((sum, o) => sum + calculateTotals(o.lineItems).totalInclTax, 0);
 
   return (
-    <div className="space-y-4" data-testid="inspection-list-page">
+    <motion.div
+      className="space-y-4"
+      data-testid="inspection-list-page"
+      animate={selectedId ? { opacity: 0.28, scale: 0.97, filter: 'blur(1.5px)' } : { opacity: 1, scale: 1, filter: 'blur(0px)' }}
+      transition={{ duration: 0.28 }}
+    >
       <div>
         <h2 className="text-xl font-semibold text-slate-900">検収処理</h2>
         <p className="mt-1 text-sm text-slate-600">
@@ -76,8 +84,24 @@ export function InspectionListPage() {
             )}
             {pending.map((order) => {
               const { totalInclTax: lineTotal } = calculateTotals(order.lineItems);
+              const selected = selectedId === order.id;
+              const openDetail = (row: HTMLElement) => go(`/inspection/${order.id}`, order.id, row);
               return (
-                <tr key={order.id} className="hover:bg-slate-50">
+                <motion.tr
+                  key={order.id}
+                  whileHover={
+                    selected
+                      ? undefined
+                      : {
+                          scale: 1.02,
+                          y: -3,
+                          backgroundColor: 'rgb(224 242 254)',
+                          boxShadow: '0 14px 28px rgb(14 165 233 / 0.28), inset 0 0 0 2px rgb(56 189 248)',
+                        }
+                  }
+                  className={`cursor-pointer ${selected ? 'opacity-0' : ''}`}
+                  onClick={(event) => openDetail(event.currentTarget)}
+                >
                   <td className="px-3 py-2 font-medium text-slate-900">{order.applicationNumber}</td>
                   <td className="px-3 py-2">
                     <StatusBadge status={order.status} />
@@ -94,16 +118,23 @@ export function InspectionListPage() {
                       to={`/inspection/${order.id}`}
                       className="rounded border border-sky-700 bg-sky-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-800"
                       data-testid={`open-inspection-${order.applicationNumber}`}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        interceptPlainClick(event, () => {
+                          const row = rowFromEventTarget(event.currentTarget);
+                          if (row) openDetail(row);
+                        });
+                      }}
                     >
                       検収入力
                     </Link>
                   </td>
-                </tr>
+                </motion.tr>
               );
             })}
           </tbody>
         </table>
       </div>
-    </div>
+    </motion.div>
   );
 }

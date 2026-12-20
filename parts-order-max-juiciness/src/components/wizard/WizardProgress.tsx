@@ -25,24 +25,30 @@ export function WizardProgress({ current }: { current: number }) {
               key={label}
               layout
               initial={false}
-              animate={{
-                scale: active ? 1.04 : 1,
-                y: active ? -2 : 0,
-              }}
-              transition={{ type: 'spring', stiffness: 400, damping: 24 }}
+              animate={
+                active
+                  ? { scale: [1.04, 1.1, 1.04], y: [-2, -6, -2] }
+                  : { scale: 1, y: 0 }
+              }
+              transition={
+                active
+                  ? { duration: 1.15, repeat: Infinity, ease: 'easeInOut' }
+                  : { type: 'spring', stiffness: 400, damping: 24 }
+              }
+              whileHover={active ? { scale: 1.12 } : { y: -6, scale: 1.08, rotate: -1.5 }}
               className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-sm shadow-sm ${
                 active
-                  ? 'border-blue-500 bg-blue-50 font-semibold text-blue-900 ring-2 ring-blue-400/40'
+                  ? 'border-blue-500 bg-gradient-to-r from-blue-600 to-violet-600 font-semibold text-white shadow-lg shadow-violet-500/40 ring-2 ring-fuchsia-300/70'
                   : done
-                    ? 'border-slate-300 bg-white text-slate-700'
-                    : 'border-slate-200 bg-slate-50/80 text-slate-500'
+                    ? 'border-slate-300 bg-white text-slate-700 hover:border-violet-300 hover:bg-violet-50'
+                    : 'border-slate-200 bg-slate-50/80 text-slate-500 hover:border-violet-300 hover:bg-violet-50'
               }`}
               data-testid={`wizard-step-indicator-${stepNum}`}
             >
               <span
                 className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
                   active
-                    ? 'bg-gradient-to-br from-blue-500 to-violet-600 text-white shadow-md'
+                    ? 'bg-white text-blue-700 shadow-md'
                     : done
                       ? 'bg-slate-700 text-white'
                       : 'bg-slate-200 text-slate-600'

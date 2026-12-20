@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatedYen } from '../lib/ui/AnimatedYen';
 import { JuicyCard } from '../lib/ui/JuicyCard';
+import { interceptPlainClick, rowFromEventTarget, useSelectThenNavigate } from '../lib/ui/selectThenNavigate';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { useOrders } from '../context/OrderContext';
 import type { OrderStatus, PurchaseOrder } from '../types/order';
@@ -16,6 +17,7 @@ export function OrderListPage() {
   const { orders } = useOrders();
   const [filter, setFilter] = useState<FilterKey>('すべて');
   const [query, setQuery] = useState('');
+  const { selectedId, go } = useSelectThenNavigate();
 
   const counts = useMemo(() => {
     const map: Record<FilterKey, number> = {
@@ -46,27 +48,40 @@ export function OrderListPage() {
   const summaryTotal = filtered.reduce((sum, o) => sum + calculateTotals(o.lineItems).totalInclTax, 0);
 
   return (
-    <div className="space-y-4">
+    <motion.div
+      className="space-y-4"
+      animate={selectedId ? { opacity: 0.28, scale: 0.97, filter: 'blur(1.5px)' } : { opacity: 1, scale: 1, filter: 'blur(0px)' }}
+      transition={{ duration: 0.28 }}
+    >
       <ListSectionTitle />
 
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-2">
-        {STATUS_FILTER_TABS.map((tab) => (
-          <motion.button
-            key={tab.key}
-            type="button"
-            whileHover={{ y: -2 }}
-            whileTap={{ scale: 0.97 }}
-            onClick={() => setFilter(tab.key)}
-            className={`rounded-t-lg border px-3 py-2 text-sm transition-shadow ${
-              filter === tab.key
-                ? 'border-slate-300 border-b-white bg-white font-semibold text-slate-900 shadow-md'
-                : 'border-transparent bg-slate-100 text-slate-600 hover:bg-slate-200/80'
-            }`}
-          >
-            {tab.label}
-            <span className="ml-1.5 rounded-full bg-slate-200 px-1.5 text-xs tabular-nums">{counts[tab.key]}</span>
-          </motion.button>
-        ))}
+      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+        {STATUS_FILTER_TABS.map((tab) => {
+          const active = filter === tab.key;
+          return (
+            <motion.button
+              key={tab.key}
+              type="button"
+              whileHover={active ? { scale: 1.1 } : { y: -7, scale: 1.1, rotate: -2 }}
+              whileTap={{ scale: 0.92 }}
+              onClick={() => setFilter(tab.key)}
+              className={`rounded-t-lg border px-3 py-2 text-sm transition-shadow ${
+                active
+                  ? 'juicy-filter-tab-active border-blue-500 bg-gradient-to-b from-blue-600 to-violet-600 font-bold text-white shadow-lg shadow-blue-500/40'
+                  : 'border-transparent bg-slate-100 text-slate-600 hover:border-violet-300 hover:bg-violet-50 hover:text-violet-900 hover:shadow-md'
+              }`}
+            >
+              {tab.label}
+              <span
+                className={`ml-1.5 rounded-full px-1.5 text-xs tabular-nums ${
+                  active ? 'bg-white/25 text-white' : 'bg-slate-200'
+                }`}
+              >
+                {counts[tab.key]}
+              </span>
+            </motion.button>
+          );
+        })}
       </div>
 
       <JuicyCard className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between" hoverLift={false}>
@@ -83,8 +98,8 @@ export function OrderListPage() {
         <ListSummaryBar count={filtered.length} total={summaryTotal} />
       </JuicyCard>
 
-      <OrderListTable filtered={filtered} />
-    </div>
+      <OrderListTable filtered={filtered} selectedId={selectedId} onSelect={go} />
+    </motion.div>
   );
 }
 
@@ -101,6 +116,7 @@ function ListSummaryBar({ count, total }: { count: number; total: number }) {
   return (
     <motion.div
       layout
+      whileHover={{ scale: 1.04, rotate: 0.4 }}
       className="rounded-xl border border-slate-200 bg-gradient-to-br from-slate-50 to-blue-50/50 px-4 py-3 text-sm shadow-inner"
     >
       <p className="text-slate-600">
@@ -116,7 +132,15 @@ function ListSummaryBar({ count, total }: { count: number; total: number }) {
   );
 }
 
-function OrderListTable({ filtered }: { filtered: PurchaseOrder[] }) {
+function OrderListTable({
+  filtered,
+  selectedId,
+  onSelect,
+}: {
+  filtered: PurchaseOrder[];
+  selectedId: string | null;
+  onSelect: (to: string, id: string, row: HTMLElement) => void;
+}) {
   return (
     <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-md ring-1 ring-slate-900/5">
       <table className="min-w-full divide-y divide-slate-200 text-sm" data-testid="order-list-table">
@@ -143,17 +167,40 @@ function OrderListTable({ filtered }: { filtered: PurchaseOrder[] }) {
           {filtered.map((order) => {
             const { totalInclTax } = calculateTotals(order.lineItems);
             const mainPart = order.lineItems[0]?.name ?? '—';
+            const selected = selectedId === order.id;
+            const openDetail = (row: HTMLElement) => onSelect(`/orders/${order.id}`, order.id, row);
             return (
               <motion.tr
                 key={order.id}
-                layout
+                layout={!selected}
                 initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                whileHover={{ scale: 1.008, backgroundColor: 'rgb(239 246 255 / 0.65)', boxShadow: '0 4px 14px rgb(59 130 246 / 0.08)' }}
-                transition={{ type: 'spring', stiffness: 400, damping: 28 }}
+                animate={selected ? { opacity: 0, y: 0 } : { opacity: 1, y: 0 }}
+                whileHover={
+                  selected
+                    ? undefined
+                    : {
+                        scale: 1.02,
+                        y: -3,
+                        backgroundColor: 'rgb(219 234 254)',
+                        boxShadow: '0 14px 28px rgb(59 130 246 / 0.28), inset 0 0 0 2px rgb(96 165 250)',
+                      }
+                }
+                transition={{ type: 'spring', stiffness: 420, damping: 22 }}
+                className={`cursor-pointer ${selected ? 'opacity-0' : ''}`}
+                onClick={(event) => openDetail(event.currentTarget)}
               >
                 <td className="px-3 py-2 whitespace-nowrap">
-                  <Link to={`/orders/${order.id}`} className="font-semibold text-blue-700 hover:underline">
+                  <Link
+                    to={`/orders/${order.id}`}
+                    className="font-semibold text-blue-700 hover:underline"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      interceptPlainClick(event, () => {
+                        const row = rowFromEventTarget(event.currentTarget);
+                        if (row) openDetail(row);
+                      });
+                    }}
+                  >
                     {order.applicationNumber}
                   </Link>
                 </td>

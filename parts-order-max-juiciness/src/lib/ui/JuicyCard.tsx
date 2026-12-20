@@ -15,7 +15,11 @@ export function JuicyCard({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-      whileHover={hoverLift ? { y: -4, scale: 1.005 } : undefined}
+      whileHover={
+        hoverLift
+          ? { y: -8, scale: 1.02, rotate: -0.4, boxShadow: '0 18px 36px rgb(59 130 246 / 0.22)' }
+          : undefined
+      }
       className={`rounded-xl border border-slate-200/90 bg-white shadow-sm ring-1 ring-slate-900/5 ${className}`}
     >
       {children}

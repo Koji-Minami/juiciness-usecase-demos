@@ -29,7 +29,11 @@ export function LineItemsTable({ items, showFooter }: { items: LineItem[]; showF
               initial={{ opacity: 0, scale: 0.96, y: 8 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ delay: index * 0.04, type: 'spring', stiffness: 400, damping: 28 }}
-              whileHover={{ backgroundColor: 'rgb(248 250 252)' }}
+              whileHover={{
+                scale: 1.015,
+                backgroundColor: 'rgb(237 233 254)',
+                boxShadow: 'inset 0 0 0 2px rgb(167 139 250)',
+              }}
             >
               <td className="px-3 py-2 text-slate-600">{item.partCode || '—'}</td>
               <td className="px-3 py-2 font-medium text-slate-900">{item.name}</td>

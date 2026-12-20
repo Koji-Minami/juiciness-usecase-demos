@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { burstCelebration } from '../lib/ui/confetti';
 import { JuicyButton } from '../lib/ui/JuicyButton';
 import { LineItemsTable } from '../components/orders/LineItemsTable';
-import { StatusBadge } from '../components/ui/StatusBadge';
+import { JuicyStatusHero } from '../components/ui/JuicyStatusHero';
 import { useOrders } from '../context/OrderContext';
 import { employees } from '../data/employees';
 import type { InspectionResult } from '../types/order';
@@ -87,9 +87,9 @@ export function InspectionDetailPage() {
       )}
 
       <section className="rounded border border-slate-200 bg-white p-4">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-base font-semibold text-slate-900">発注サマリ</h3>
-          <StatusBadge status={order.status} />
+          <JuicyStatusHero order={order} />
         </div>
         <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
           <div>
