@@ -1,7 +1,7 @@
 import { createInitialOrders } from '../data/initialOrders';
 import type { PurchaseOrder } from '../types/order';
 
-export const STORAGE_KEY = 'toyoseiki-parts-order-demo-v2';
+export const STORAGE_KEY = 'toyoseiki-parts-order-demo-v2-baseline';
 
 export function loadOrders(): PurchaseOrder[] {
   try {

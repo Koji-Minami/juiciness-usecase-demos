@@ -2,7 +2,10 @@
 
 東洋精機製作所向けの部品発注・承認ワークフローデモ（React + TypeScript + Vite + Tailwind CSS）。
 
-このディレクトリは [`juiciness-usecase-demos`](https://github.com/Koji-Minami/juiciness-usecase-demos) モノレポ内の **通常版ベースライン** です。
+このディレクトリは [`juiciness-usecase-demos`](https://github.com/Koji-Minami/juiciness-usecase-demos) モノレポ内の **通常版（`baseline`）** です。
+
+- 比較ルール: リポジトリルートの [`docs/MONOREPO_RULES.md`](../docs/MONOREPO_RULES.md)
+- Max / Appropriate 版は **このディレクトリのコピー**から派生し、UI のみ変更する
 
 ## 機能
 

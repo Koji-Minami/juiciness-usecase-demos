@@ -1,11 +1,45 @@
 # Juiciness ユースケース デモ
 
-UI Juiciness 比較実験用のデモアプリケーションをまとめたリポジトリです。
+UI **Juiciness**（操作感・リッチさ）を **通常版 / Max / Appropriate** の3方向で比較するためのモノレポです。
 
-## プロジェクト
+**運用ルール:** [`docs/MONOREPO_RULES.md`](./docs/MONOREPO_RULES.md)  
+**Agent 向け:** [`AGENTS.md`](./AGENTS.md)
 
-| ディレクトリ | 説明 |
-|-------------|------|
-| [`parts-order-baseline/`](./parts-order-baseline/) | 製造業 部品発注システム（**通常版・ベースライン**） |
+## ディレクトリ命名規則（要約）
 
-各ディレクトリ内の README を参照して開発・ビルド・テストを行ってください。
+```
+{ユースケース}-{バリアント}/
+```
+
+バリアントは次の3つのみ（スラッグ固定）:
+
+| スラッグ | 意味 |
+|----------|------|
+| `baseline` | 通常版・業務ロジックの基準 |
+| `max-juiciness` | 演出・インタラクション最大 |
+| `appropriate-juiciness` | 業務に適切な Juiciness |
+
+## プロジェクト一覧
+
+### 製造業・部品発注システム（`parts-order-*`）
+
+| ディレクトリ | 版 | 状態 |
+|-------------|-----|------|
+| [`parts-order-baseline/`](./parts-order-baseline/) | 通常版 | 実装済み |
+| `parts-order-max-juiciness/` | Max Juiciness | **未作成**（baseline から派生） |
+| `parts-order-appropriate-juiciness/` | Appropriate Juiciness | **未作成**（baseline から派生） |
+
+## 開発の始め方
+
+```bash
+cd parts-order-baseline   # または各バリアントディレクトリ
+npm install
+npm run dev
+```
+
+複数版を同時に動かすときは、ルール文書の推奨ポート（5173 / 5174 / 5175）を使います。
+
+## リポジトリの目的（実験）
+
+- **同じ機能・同じデータ**で UI だけを変え、ユーザー評価やデモで差を見せる。
+- baseline は「実務でそのまま使えそう」な控えめ UI。Juiciness 版は **見た目と操作感のみ** 厚くする。
