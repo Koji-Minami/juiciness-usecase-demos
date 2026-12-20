@@ -12,7 +12,13 @@ export function LabChrome() {
   const { t } = useLocale();
 
   useEffect(() => {
-    document.documentElement.dataset.annotation = lab.annotationMode ? 'on' : 'off';
+    const root = document.documentElement;
+    root.dataset.annotation = lab.annotationMode ? 'on' : 'off';
+    if (lab.annotationMode) {
+      root.style.setProperty('--annotation-rail-width', '292px');
+    } else {
+      root.style.removeProperty('--annotation-rail-width');
+    }
   }, [lab.annotationMode]);
 
   return (

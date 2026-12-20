@@ -391,6 +391,21 @@ body {
   padding-bottom: 0.9rem;
 }
 
+[data-annotation='on'] body {
+  padding-right: var(--annotation-rail-width, 292px);
+}
+
+[data-annotation='on'] main {
+  overflow-x: auto;
+  width: 100%;
+  max-width: 80rem;
+}
+
+[data-annotation='on'] main > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
 [data-annotation='on'] [data-specimen] {
   outline: 2px dashed rgb(245 158 11 / 0.9);
   outline-offset: 2px;

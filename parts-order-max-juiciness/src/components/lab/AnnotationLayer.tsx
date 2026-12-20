@@ -141,10 +141,8 @@ export function AnnotationLayer() {
   useEffect(() => {
     if (!annotationMode) {
       setLabels([]);
-      document.body.style.paddingRight = '';
       return;
     }
-    document.body.style.paddingRight = `${RAIL_WIDTH}px`;
     const refresh = () =>
       setLabels(
         collectLabels().map((item) => {
@@ -163,7 +161,6 @@ export function AnnotationLayer() {
       window.clearInterval(timer);
       window.removeEventListener('scroll', refresh, true);
       window.removeEventListener('resize', refresh);
-      document.body.style.paddingRight = '';
     };
   }, [annotationMode, locale]);
 

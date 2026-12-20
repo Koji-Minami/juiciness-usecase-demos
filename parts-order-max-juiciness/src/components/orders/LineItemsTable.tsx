@@ -11,8 +11,8 @@ export function LineItemsTable({ items, showFooter }: { items: LineItem[]; showF
   const total = subtotal + tax;
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
-      <table className="min-w-full divide-y divide-slate-200 text-sm">
+    <div className="max-w-full min-w-0 overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
+      <table className="w-full min-w-[44rem] divide-y divide-slate-200 text-sm">
         <thead className="bg-gradient-to-r from-slate-100 to-slate-50 text-left text-xs font-semibold text-slate-700">
           <tr>
             <th className="px-3 py-2">{t('table.partCode')}</th>
@@ -42,8 +42,10 @@ export function LineItemsTable({ items, showFooter }: { items: LineItem[]; showF
               <td className="px-3 py-2 text-slate-600">{item.modelNumber || '—'}</td>
               <td className="px-3 py-2 text-right tabular-nums">{item.quantity}</td>
               <td className="px-3 py-2">{label(item.unit)}</td>
-              <td className="px-3 py-2 text-right tabular-nums">{formatYen(item.unitPrice)}</td>
-              <td className="px-3 py-2 text-right tabular-nums font-medium">{formatYen(lineSubtotal(item))}</td>
+              <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">{formatYen(item.unitPrice)}</td>
+              <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums font-medium">
+                {formatYen(lineSubtotal(item))}
+              </td>
             </motion.tr>
           ))}
         </tbody>
@@ -53,7 +55,7 @@ export function LineItemsTable({ items, showFooter }: { items: LineItem[]; showF
               <td colSpan={6} className="px-3 py-2 text-right font-medium text-slate-700">
                 {t('table.subtotal')}
               </td>
-              <td className="px-3 py-2 text-right font-semibold text-slate-900">
+              <td className="whitespace-nowrap px-3 py-2 text-right font-semibold text-slate-900">
                 <AnimatedYen value={subtotal} />
               </td>
             </tr>
@@ -61,7 +63,7 @@ export function LineItemsTable({ items, showFooter }: { items: LineItem[]; showF
               <td colSpan={6} className="px-3 py-2 text-right font-medium text-slate-700">
                 {t('table.tax')}
               </td>
-              <td className="px-3 py-2 text-right tabular-nums text-slate-900">
+              <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums text-slate-900">
                 <AnimatedYen value={tax} />
               </td>
             </tr>
@@ -69,7 +71,7 @@ export function LineItemsTable({ items, showFooter }: { items: LineItem[]; showF
               <td colSpan={6} className="px-3 py-2 text-right font-semibold text-slate-900">
                 {t('table.total')}
               </td>
-              <td className="px-3 py-2 text-right text-base font-bold text-blue-900">
+              <td className="whitespace-nowrap px-3 py-2 text-right text-base font-bold text-blue-900">
                 <AnimatedYen value={total} />
               </td>
             </tr>
