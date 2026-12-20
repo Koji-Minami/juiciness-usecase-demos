@@ -4,6 +4,7 @@ import { LineItemsTable } from '../components/orders/LineItemsTable';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { useOrders } from '../context/OrderContext';
 import { employees } from '../data/employees';
+import { useLocale } from '../i18n/LocaleProvider';
 import type { InspectionResult } from '../types/order';
 import {
   applyInspectionAcceptance,
@@ -12,12 +13,12 @@ import {
   validateInspectionDraft,
   type InspectionDraft,
 } from '../utils/inspection';
-import { formatDate } from '../utils/totals';
 
 export function InspectionDetailPage() {
   const { orderId } = useParams<{ orderId: string }>();
   const navigate = useNavigate();
   const { getOrder, upsertOrder } = useOrders();
+  const { t, label, translateError, formatDate } = useLocale();
   const order = orderId ? getOrder(orderId) : undefined;
 
   const initialDraft = useMemo(() => (order ? buildInspectionDraft(order) : null), [order]);
@@ -27,9 +28,9 @@ export function InspectionDetailPage() {
   if (!order || order.status !== '検収待ち' || !draft) {
     return (
       <div className="rounded border border-slate-200 bg-white p-8 text-center">
-        <p className="text-slate-700">検収対象の発注が見つからないか、すでに検収済みです。</p>
+        <p className="text-slate-700">{t('inspect.missing')}</p>
         <Link to="/inspection" className="mt-4 inline-block text-blue-700 hover:underline">
-          検収一覧へ
+          {t('inspect.toList')}
         </Link>
       </div>
     );
@@ -49,11 +50,11 @@ export function InspectionDetailPage() {
   const submitAccept = () => {
     setError(null);
     if (draft.result === '不合格') {
-      setError('不合格の場合は「検収差戻し」を使用してください。');
+      setError(t('inspect.failUseReject'));
       return;
     }
     const err = validateInspectionDraft(draft, order);
-    if (err) return setError(err);
+    if (err) return setError(translateError(err));
     upsertOrder(applyInspectionAcceptance(order, draft));
     navigate('/inspection');
   };
@@ -62,7 +63,7 @@ export function InspectionDetailPage() {
     setError(null);
     const rejectDraft = { ...draft, result: '不合格' as InspectionResult };
     const err = validateInspectionDraft(rejectDraft, order);
-    if (err) return setError(err);
+    if (err) return setError(translateError(err));
     upsertOrder(applyInspectionRejection(order, rejectDraft));
     navigate('/inspection');
   };
@@ -71,7 +72,7 @@ export function InspectionDetailPage() {
     <div className="space-y-6" data-testid="inspection-detail-page">
       <p className="text-sm text-slate-500">
         <Link to="/inspection" className="text-blue-700 hover:underline">
-          検収一覧
+          {t('inspect.list')}
         </Link>{' '}
         / {order.applicationNumber}
       </p>
@@ -84,52 +85,52 @@ export function InspectionDetailPage() {
 
       <section className="rounded border border-slate-200 bg-white p-4">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-base font-semibold text-slate-900">発注サマリ</h3>
+          <h3 className="text-base font-semibold text-slate-900">{t('inspect.summary')}</h3>
           <StatusBadge status={order.status} />
         </div>
         <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
           <div>
-            <dt className="text-slate-500">申請番号</dt>
+            <dt className="text-slate-500">{t('detail.number')}</dt>
             <dd className="font-medium text-slate-900">{order.applicationNumber}</dd>
           </div>
           <div>
-            <dt className="text-slate-500">希望納期</dt>
+            <dt className="text-slate-500">{t('detail.due')}</dt>
             <dd className="font-medium text-slate-900">{formatDate(order.desiredDeliveryDate)}</dd>
           </div>
           <div className="sm:col-span-2">
-            <dt className="text-slate-500">件名</dt>
+            <dt className="text-slate-500">{t('inspect.col.title')}</dt>
             <dd className="font-medium text-slate-900">{order.title}</dd>
           </div>
           <div>
-            <dt className="text-slate-500">仕入先</dt>
+            <dt className="text-slate-500">{t('detail.supplier')}</dt>
             <dd className="text-slate-900">{order.supplierName}</dd>
           </div>
           <div>
-            <dt className="text-slate-500">納品先</dt>
-            <dd className="text-slate-900">{order.deliveryLocation}</dd>
+            <dt className="text-slate-500">{t('list.col.delivery')}</dt>
+            <dd className="text-slate-900">{label(order.deliveryLocation)}</dd>
           </div>
         </dl>
       </section>
 
       <section>
-        <h3 className="mb-2 text-base font-semibold text-slate-900">発注明細（参照）</h3>
+        <h3 className="mb-2 text-base font-semibold text-slate-900">{t('inspect.linesRef')}</h3>
         <LineItemsTable items={order.lineItems} showFooter />
       </section>
 
       <section className="rounded border border-slate-200 bg-white p-4" data-testid="inspection-form">
-        <h3 className="text-base font-semibold text-slate-900">受入検収入力</h3>
-        <p className="mt-1 text-sm text-slate-600">納品物の数量・状態を確認し、検収結果を記録してください。</p>
+        <h3 className="text-base font-semibold text-slate-900">{t('inspect.formTitle')}</h3>
+        <p className="mt-1 text-sm text-slate-600">{t('inspect.formLead')}</p>
 
         <div className="mt-4 overflow-x-auto rounded border border-slate-200">
           <table className="min-w-full text-sm">
             <thead className="bg-slate-100 text-left text-xs text-slate-700">
               <tr>
-                <th className="p-2">品名</th>
-                <th className="p-2 text-right">発注数量</th>
-                <th className="p-2">単位</th>
-                <th className="p-2 text-right">受入数量</th>
-                <th className="p-2 text-center">合格</th>
-                <th className="p-2">備考</th>
+                <th className="p-2">{t('inspect.col.name')}</th>
+                <th className="p-2 text-right">{t('inspect.col.ordered')}</th>
+                <th className="p-2">{t('inspect.col.unit')}</th>
+                <th className="p-2 text-right">{t('inspect.col.received')}</th>
+                <th className="p-2 text-center">{t('inspect.col.pass')}</th>
+                <th className="p-2">{t('inspect.col.note')}</th>
               </tr>
             </thead>
             <tbody>
@@ -140,7 +141,7 @@ export function InspectionDetailPage() {
                   <tr key={item.id} className="border-t border-slate-100">
                     <td className="p-2 font-medium text-slate-900">{item.name}</td>
                     <td className="p-2 text-right tabular-nums">{item.quantity}</td>
-                    <td className="p-2">{item.unit}</td>
+                    <td className="p-2">{label(item.unit)}</td>
                     <td className="p-2">
                       <input
                         type="number"
@@ -164,7 +165,7 @@ export function InspectionDetailPage() {
                         className="min-w-[120px] rounded border border-slate-300 px-2 py-1"
                         value={row.note}
                         onChange={(e) => updateLine(item.id, { note: e.target.value })}
-                        placeholder="不良内容など"
+                        placeholder={t('inspect.notePlaceholder')}
                       />
                     </td>
                   </tr>
@@ -176,20 +177,20 @@ export function InspectionDetailPage() {
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           <label className="text-sm text-slate-800">
-            検収結果
+            {t('inspect.result')}
             <select
               className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
               value={draft.result}
               data-testid="inspection-result"
               onChange={(e) => setDraft({ ...draft, result: e.target.value as InspectionResult })}
             >
-              <option value="合格">合格</option>
-              <option value="一部不良">一部不良</option>
-              <option value="不合格">不合格</option>
+              <option value="合格">{label('合格')}</option>
+              <option value="一部不良">{label('一部不良')}</option>
+              <option value="不合格">{label('不合格')}</option>
             </select>
           </label>
           <label className="text-sm text-slate-800">
-            検収担当者
+            {t('inspect.inspector')}
             <select
               className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
               value={draft.inspectorEmployeeId}
@@ -204,13 +205,13 @@ export function InspectionDetailPage() {
             </select>
           </label>
           <label className="text-sm text-slate-800 sm:col-span-2">
-            検収コメント
+            {t('inspect.comment')}
             <textarea
               rows={3}
               className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
               value={draft.comment}
               onChange={(e) => setDraft({ ...draft, comment: e.target.value })}
-              placeholder="検収時の所見、不良内容など"
+              placeholder={t('inspect.commentPlaceholder')}
               data-testid="inspection-comment"
             />
           </label>
@@ -223,7 +224,7 @@ export function InspectionDetailPage() {
             onClick={submitAccept}
             className="rounded border border-emerald-700 bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800"
           >
-            検収を確定する（発注完了）
+            {t('inspect.complete')}
           </button>
           <button
             type="button"
@@ -231,10 +232,10 @@ export function InspectionDetailPage() {
             onClick={submitReject}
             className="rounded border border-rose-700 bg-white px-4 py-2 text-sm font-medium text-rose-800 hover:bg-rose-50"
           >
-            検収差戻し（差し戻しへ）
+            {t('inspect.reject')}
           </button>
           <Link to="/inspection" className="rounded border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
-            一覧に戻る
+            {t('detail.back')}
           </Link>
         </div>
       </section>

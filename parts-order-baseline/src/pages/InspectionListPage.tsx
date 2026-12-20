@@ -2,10 +2,12 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { useOrders } from '../context/OrderContext';
-import { calculateTotals, formatDate, formatYen } from '../utils/totals';
+import { useLocale } from '../i18n/LocaleProvider';
+import { calculateTotals } from '../utils/totals';
 
 export function InspectionListPage() {
   const { orders } = useOrders();
+  const { t, label, formatDate, formatYen } = useLocale();
   const [query, setQuery] = useState('');
 
   const pending = useMemo(() => {
@@ -21,33 +23,33 @@ export function InspectionListPage() {
   }, [orders, query]);
 
   const totalInclTax = pending.reduce((sum, o) => sum + calculateTotals(o.lineItems).totalInclTax, 0);
+  const unit = t('list.countUnit');
 
   return (
     <div className="space-y-4" data-testid="inspection-list-page">
       <div>
-        <h2 className="text-xl font-semibold text-slate-900">検収処理</h2>
-        <p className="mt-1 text-sm text-slate-600">
-          承認・発注済みで納品待ちの案件について、受入検収を記録します。
-        </p>
+        <h2 className="text-xl font-semibold text-slate-900">{t('inspect.heading')}</h2>
+        <p className="mt-1 text-sm text-slate-600">{t('inspect.lead')}</p>
       </div>
 
       <div className="flex flex-col gap-3 rounded border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
         <label className="flex-1 text-sm text-slate-700">
-          <span className="mb-1 block font-medium">検索</span>
+          <span className="mb-1 block font-medium">{t('list.search')}</span>
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="申請番号、件名、仕入先、納品先"
+            placeholder={t('inspect.searchPlaceholder')}
             className="w-full rounded border border-slate-300 px-3 py-2 text-sm text-slate-900"
           />
         </label>
         <div className="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm">
           <p className="text-slate-600">
-            検収待ち: <span className="font-semibold tabular-nums text-slate-900">{pending.length}</span> 件
+            {t('inspect.pendingCount')} <span className="font-semibold tabular-nums text-slate-900">{pending.length}</span>
+            {unit ? ` ${unit}` : ''}
           </p>
           <p className="mt-1 text-slate-600">
-            税込合計: <span className="font-semibold tabular-nums text-slate-900">{formatYen(totalInclTax)}</span>
+            {t('inspect.total')} <span className="font-semibold tabular-nums text-slate-900">{formatYen(totalInclTax)}</span>
           </p>
         </div>
       </div>
@@ -56,21 +58,21 @@ export function InspectionListPage() {
         <table className="min-w-full divide-y divide-slate-200 text-sm" data-testid="inspection-table">
           <thead className="bg-slate-100 text-left text-xs font-semibold text-slate-700">
             <tr>
-              <th className="px-3 py-2">申請番号</th>
-              <th className="px-3 py-2">ステータス</th>
-              <th className="px-3 py-2">件名</th>
-              <th className="px-3 py-2">仕入先</th>
-              <th className="px-3 py-2">納品先</th>
-              <th className="px-3 py-2 text-right">税込合計</th>
-              <th className="px-3 py-2">希望納期</th>
-              <th className="px-3 py-2">操作</th>
+              <th className="px-3 py-2">{t('list.col.number')}</th>
+              <th className="px-3 py-2">{t('list.col.status')}</th>
+              <th className="px-3 py-2">{t('inspect.col.title')}</th>
+              <th className="px-3 py-2">{t('list.col.supplier')}</th>
+              <th className="px-3 py-2">{t('list.col.delivery')}</th>
+              <th className="px-3 py-2 text-right">{t('list.col.total')}</th>
+              <th className="px-3 py-2">{t('inspect.col.due')}</th>
+              <th className="px-3 py-2">{t('inspect.col.action')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {pending.length === 0 && (
               <tr>
                 <td colSpan={8} className="px-3 py-8 text-center text-slate-500">
-                  検収待ちの発注はありません。
+                  {t('inspect.empty')}
                 </td>
               </tr>
             )}
@@ -86,7 +88,7 @@ export function InspectionListPage() {
                     <p className="line-clamp-2 font-medium text-slate-900">{order.title}</p>
                   </td>
                   <td className="px-3 py-2 text-slate-700">{order.supplierName}</td>
-                  <td className="px-3 py-2 text-slate-700">{order.deliveryLocation}</td>
+                  <td className="px-3 py-2 text-slate-700">{label(order.deliveryLocation)}</td>
                   <td className="px-3 py-2 text-right font-medium tabular-nums text-slate-900">{formatYen(lineTotal)}</td>
                   <td className="px-3 py-2 whitespace-nowrap text-slate-700">{formatDate(order.desiredDeliveryDate)}</td>
                   <td className="px-3 py-2">
@@ -95,7 +97,7 @@ export function InspectionListPage() {
                       className="rounded border border-sky-700 bg-sky-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-800"
                       data-testid={`open-inspection-${order.applicationNumber}`}
                     >
-                      検収入力
+                      {t('inspect.open')}
                     </Link>
                   </td>
                 </tr>

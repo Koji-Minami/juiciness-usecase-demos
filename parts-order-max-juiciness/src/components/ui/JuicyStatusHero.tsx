@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import { useLocale } from '../../i18n/LocaleProvider';
 import type { OrderStatus, PurchaseOrder } from '../../types/order';
 import { getCurrentApprovalStep } from '../../utils/approvalRoute';
 import { StatusBadge } from './StatusBadge';
@@ -13,17 +14,16 @@ const heroTone: Record<OrderStatus, string> = {
   '承認済・発注済': rainbowHero,
 };
 
-function headlineFor(order: PurchaseOrder): string {
-  if (order.status === '承認待ち') {
-    const step = getCurrentApprovalStep(order.approvalSteps);
-    if (step) return `${step.role}承認待ち`;
-  }
-  if (order.status === '承認済・発注済') return '承認済み・発注済み';
-  return order.status;
-}
-
 export function JuicyStatusHero({ order }: { order: PurchaseOrder }) {
-  const headline = headlineFor(order);
+  const { t, label } = useLocale();
+  const headline = (() => {
+    if (order.status === '承認待ち') {
+      const step = getCurrentApprovalStep(order.approvalSteps);
+      if (step) return t('hero.rolePending', { role: label(step.role) });
+    }
+    if (order.status === '承認済・発注済') return label('承認済み・発注済み');
+    return label(order.status);
+  })();
 
   return (
     <motion.div
@@ -38,7 +38,7 @@ export function JuicyStatusHero({ order }: { order: PurchaseOrder }) {
       <div
         className={`juicy-status-hero relative overflow-hidden rounded-2xl bg-gradient-to-r px-5 py-3 shadow-xl ${heroTone[order.status]}`}
       >
-        <p className="text-[11px] font-bold tracking-[0.2em] uppercase opacity-90">現在のステータス</p>
+        <p className="text-[11px] font-bold tracking-[0.2em] uppercase opacity-90">{t('hero.current')}</p>
         <p className="mt-0.5 text-2xl font-black tracking-wide drop-shadow-sm sm:text-3xl">{headline}</p>
         <div className="mt-2">
           <StatusBadge status={order.status} />

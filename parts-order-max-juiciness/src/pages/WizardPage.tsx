@@ -16,6 +16,7 @@ import { useOrders } from '../context/OrderContext';
 import { defaultApplicant, employees } from '../data/employees';
 import { partsMaster } from '../data/partsMaster';
 import { suppliers } from '../data/suppliers';
+import { useLocale } from '../i18n/LocaleProvider';
 import type { ApprovalRole, Attachment, AttachmentCategory, LineItem, OrderDraft, OrderType, PurchaseOrder } from '../types/order';
 import {
   activatePendingApproval,
@@ -28,7 +29,6 @@ import {
 import { createSampleAttachment } from '../utils/samplePdf';
 import { draftTotals, validateStep1, validateStep2, validateStep3, validateStep4 } from '../utils/wizardValidation';
 import { emptyLineItem, generateApplicationNumber } from '../utils/storage';
-import { formatYen } from '../utils/totals';
 
 const DELIVERY_OPTIONS = [
   '第1工場 組立ラインA',
@@ -80,6 +80,7 @@ export function WizardPage() {
   const { orderId } = useParams<{ orderId?: string }>();
   const { orders, getOrder, upsertOrder } = useOrders();
   const lab = useJuicinessLab();
+  const { t, translateError, displayText } = useLocale();
   const editingOrder = orderId ? getOrder(orderId) : undefined;
   const isEdit = Boolean(editingOrder);
 
@@ -103,19 +104,19 @@ export function WizardPage() {
     setError(null);
     if (step === 1) {
       const err = validateStep1(draft);
-      if (err) return setError(err);
+      if (err) return setError(translateError(err));
     }
     if (step === 2) {
       const err = validateStep2(draft.lineItems);
-      if (err) return setError(err);
+      if (err) return setError(translateError(err));
     }
     if (step === 3) {
       const err = validateStep3(draft.attachments, totals.subtotalExTax);
-      if (err) return setError(err);
+      if (err) return setError(translateError(err));
     }
     if (step === 4) {
       const err = validateStep4(draft.approvalSteps);
-      if (err) return setError(err);
+      if (err) return setError(translateError(err));
     }
     setTransitioning(true);
     lab.addWait(WAIT_MS.wizard);
@@ -136,10 +137,10 @@ export function WizardPage() {
         validateStep3(draft.attachments, totals.subtotalExTax),
         validateStep4(draft.approvalSteps.length ? draft.approvalSteps : buildAutoApprovalSteps(totals.totalInclTax, defaultApplicant.id)),
       ].filter(Boolean);
-      if (submitErrors[0]) return setError(submitErrors[0] as string);
+      if (submitErrors[0]) return setError(translateError(submitErrors[0] as string));
     }
     const err1 = validateStep1(draft);
-    if (err1 && !asDraft) return setError(err1);
+    if (err1 && !asDraft) return setError(translateError(err1));
     const now = new Date().toISOString();
     let steps = draft.approvalSteps;
     if (!asDraft) {
@@ -189,7 +190,7 @@ export function WizardPage() {
       upsertOrder(saved);
       if (asDraft) {
         burstMinorCelebration();
-        await lab.showBlessing('保存しました！🎉', '下書きを保存しました。閉じるまで次の操作はできません。');
+        await lab.showBlessing(t('blessing.draftTitle'), t('blessing.draftBody'));
         navigate(`/orders/${saved.id}`);
         return;
       }
@@ -201,14 +202,14 @@ export function WizardPage() {
   return (
     <div className="space-y-6" data-testid="wizard-page">
       <div>
-        <h2 className="text-xl font-semibold text-slate-900">{isEdit ? '発注申請の編集' : '新規発注申請'}</h2>
-        <p className="mt-1 text-sm text-slate-600">5ステップで発注申請を作成します。</p>
+        <h2 className="text-xl font-semibold text-slate-900">{isEdit ? t('wizard.editTitle') : t('wizard.newTitle')}</h2>
+        <p className="mt-1 text-sm text-slate-600">{t('wizard.lead')}</p>
       </div>
 
       {editingOrder?.status === '差し戻し' && editingOrder.rejectionReason && (
         <div className="rounded border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-900">
-          <p className="font-semibold">差し戻し理由（再申請時にご確認ください）</p>
-          <p className="mt-1">{editingOrder.rejectionReason}</p>
+          <p className="font-semibold">{t('wizard.rejectHint')}</p>
+          <p className="mt-1">{displayText(editingOrder.rejectionReason)}</p>
         </div>
       )}
 
@@ -270,6 +271,7 @@ function WizardNav({
   onNext: () => void;
   transitioning: boolean;
 }) {
+  const { t } = useLocale();
   return (
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
         <div className="flex gap-2">
@@ -281,27 +283,27 @@ function WizardNav({
                 setStep((s) => s - 1);
               }}
             >
-              戻る
+              {t('wizard.back')}
             </JuicyButton>
           )}
           <Link
             to="/"
             className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 shadow-sm hover:bg-slate-50"
           >
-            キャンセル
+            {t('wizard.cancel')}
           </Link>
         </div>
         <div className="flex gap-2">
           <JuicyButton variant="secondary" data-testid="save-draft" onClick={() => saveOrder(true)}>
-            下書き保存
+            {t('wizard.saveDraft')}
           </JuicyButton>
           {step < 5 ? (
             <JuicyButton variant="primary" data-testid="wizard-next" onClick={onNext} disabled={transitioning}>
-              次へ
+              {t('wizard.next')}
             </JuicyButton>
           ) : (
             <JuicyButton variant="primary" className="from-violet-500 to-blue-700" data-testid="submit-order" onClick={() => saveOrder(false)}>
-              この内容で申請する
+              {t('wizard.submit')}
             </JuicyButton>
           )}
         </div>
@@ -314,34 +316,35 @@ function fieldClass(empty = false) {
 }
 
 function Step1({ draft, setDraft }: { draft: OrderDraft; setDraft: (d: OrderDraft) => void }) {
+  const { t, label } = useLocale();
   return (
     <section className="rounded border border-slate-200 bg-white p-4" data-testid="wizard-step-1">
-      <h3 className="font-semibold text-slate-900">1. 新規起票（基本情報）</h3>
+      <h3 className="font-semibold text-slate-900">{t('wizard.step1Title')}</h3>
       <InputGrid>
         <label className="text-sm">
-          発注種別
+          {t('wizard.orderType')}
           <select
             className={fieldClass()}
             value={draft.orderType}
             onChange={(e) => setDraft({ ...draft, orderType: e.target.value as OrderType })}
           >
-            <option value="量産部品">量産部品</option>
-            <option value="試作部品">試作部品</option>
-            <option value="保全・予備品">保全・予備品</option>
+            <option value="量産部品">{label('量産部品')}</option>
+            <option value="試作部品">{label('試作部品')}</option>
+            <option value="保全・予備品">{label('保全・予備品')}</option>
           </select>
         </label>
         <label className="text-sm sm:col-span-2">
-          件名 <span className="text-rose-600">*</span>
+          {t('wizard.title')} <span className="text-rose-600">*</span>
           <input
             className={fieldClass(!draft.title.trim())}
             value={draft.title}
             onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-            placeholder="例: ACサーボモータ・ドライバ一式"
+            placeholder={t('wizard.titlePlaceholder')}
             data-testid="field-title"
           />
         </label>
         <label className="text-sm">
-          製造指図番号 / 案件コード <span className="text-rose-600">*</span>
+          {t('wizard.mfg')} <span className="text-rose-600">*</span>
           <input
             className={fieldClass(!draft.manufacturingOrderCode.trim())}
             value={draft.manufacturingOrderCode}
@@ -352,13 +355,13 @@ function Step1({ draft, setDraft }: { draft: OrderDraft; setDraft: (d: OrderDraf
         </label>
         <label className="text-sm">
           <span className="flex items-center gap-2">
-            仕入先 <span className="text-rose-600">*</span>
+            {t('wizard.supplier')} <span className="text-rose-600">*</span>
             <button
               type="button"
               className="text-xs text-blue-700 underline"
               onClick={() => setDraft({ ...draft, supplierIsFreeInput: !draft.supplierIsFreeInput })}
             >
-              {draft.supplierIsFreeInput ? 'マスタから選択' : '新規/自由入力'}
+              {draft.supplierIsFreeInput ? t('wizard.pickMaster') : t('wizard.freeInput')}
             </button>
           </span>
           {draft.supplierIsFreeInput ? (
@@ -366,7 +369,7 @@ function Step1({ draft, setDraft }: { draft: OrderDraft; setDraft: (d: OrderDraf
               className={fieldClass(!draft.supplierName.trim())}
               value={draft.supplierName}
               onChange={(e) => setDraft({ ...draft, supplierName: e.target.value, supplierId: '' })}
-              placeholder="仕入先名を入力"
+              placeholder={t('wizard.supplierPlaceholder')}
               data-testid="field-supplier-free"
             />
           ) : (
@@ -388,7 +391,7 @@ function Step1({ draft, setDraft }: { draft: OrderDraft; setDraft: (d: OrderDraf
           )}
         </label>
         <label className="text-sm sm:col-span-2">
-          納品先工場・ライン <span className="text-rose-600">*</span>
+          {t('wizard.delivery')} <span className="text-rose-600">*</span>
           <select
             className={fieldClass(!draft.deliveryLocation.trim())}
             value={draft.deliveryLocation}
@@ -397,13 +400,13 @@ function Step1({ draft, setDraft }: { draft: OrderDraft; setDraft: (d: OrderDraf
           >
             {DELIVERY_OPTIONS.map((opt) => (
               <option key={opt} value={opt}>
-                {opt}
+                {label(opt)}
               </option>
             ))}
           </select>
         </label>
         <label className="text-sm">
-          希望納期 <span className="text-rose-600">*</span>
+          {t('wizard.due')} <span className="text-rose-600">*</span>
           <input
             type="date"
             className={fieldClass(!draft.desiredDeliveryDate)}
@@ -413,7 +416,7 @@ function Step1({ draft, setDraft }: { draft: OrderDraft; setDraft: (d: OrderDraf
           />
         </label>
         <label className="text-sm sm:col-span-3">
-          発注背景・備考
+          {t('wizard.note')}
           <textarea
             className={fieldClass()}
             rows={3}
@@ -435,6 +438,7 @@ function Step2({
   setDraft: (d: OrderDraft) => void;
   subtotalExTax: number;
 }) {
+  const { t, label, formatYen } = useLocale();
   const updateLine = (id: string, patch: Partial<LineItem>) => {
     setDraft({ ...draft, lineItems: draft.lineItems.map((l) => (l.id === id ? { ...l, ...patch } : l)) });
   };
@@ -464,17 +468,17 @@ function Step2({
   return (
     <section className="space-y-4" data-testid="wizard-step-2">
       <div className="rounded border border-slate-200 bg-white p-4">
-        <h3 className="font-semibold text-slate-900">2. 項目入力（部品明細・金額）</h3>
+        <h3 className="font-semibold text-slate-900">{t('wizard.step2Title')}</h3>
         <p className="mt-2 flex flex-wrap items-center gap-2 text-sm">
           <button
             type="button"
             className="rounded border border-slate-300 bg-white px-3 py-1.5 hover:bg-slate-50"
             onClick={() => setDraft({ ...draft, lineItems: [...draft.lineItems, emptyLineItem()] })}
           >
-            行を追加
+            {t('wizard.addRow')}
           </button>
           <label className="flex items-center gap-2">
-            <span className="text-slate-600">部品マスタから行を追加:</span>
+            <span className="text-slate-600">{t('wizard.addFromMaster')}</span>
             <select
               className="rounded border border-slate-300 px-2 py-1.5"
               defaultValue=""
@@ -484,7 +488,7 @@ function Step2({
               }}
               data-testid="parts-master-add"
             >
-              <option value="">選択してください</option>
+              <option value="">{t('wizard.select')}</option>
               {partsMaster.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
@@ -497,13 +501,13 @@ function Step2({
           <table className="min-w-full text-sm">
             <thead className="bg-slate-100 text-left text-xs text-slate-700">
               <tr>
-                <th className="p-2">部品コード</th>
-                <th className="p-2">品名*</th>
-                <th className="p-2">型番</th>
-                <th className="p-2">数量*</th>
-                <th className="p-2">単位</th>
-                <th className="p-2">単価*</th>
-                <th className="p-2">行小計</th>
+                <th className="p-2">{t('wizard.partCode')}</th>
+                <th className="p-2">{t('wizard.nameRequired')}</th>
+                <th className="p-2">{t('wizard.model')}</th>
+                <th className="p-2">{t('wizard.qtyRequired')}</th>
+                <th className="p-2">{t('wizard.unit')}</th>
+                <th className="p-2">{t('wizard.priceRequired')}</th>
+                <th className="p-2">{t('wizard.lineTotal')}</th>
                 <th className="p-2" />
               </tr>
             </thead>
@@ -533,7 +537,7 @@ function Step2({
                     <select className="rounded border border-slate-300 px-2 py-1" value={line.unit} onChange={(e) => updateLine(line.id, { unit: e.target.value as LineItem['unit'] })}>
                       {(['個', '本', 'セット', '箱', 'm'] as const).map((u) => (
                         <option key={u} value={u}>
-                          {u}
+                          {label(u)}
                         </option>
                       ))}
                     </select>
@@ -549,7 +553,7 @@ function Step2({
                       disabled={draft.lineItems.length <= 1}
                       onClick={() => setDraft({ ...draft, lineItems: draft.lineItems.filter((l) => l.id !== line.id) })}
                     >
-                      削除
+                      {t('wizard.delete')}
                     </JuicyButton>
                   </td>
                 </motion.tr>
@@ -560,26 +564,26 @@ function Step2({
       </div>
       <motion.div layout className="rounded-xl border border-slate-200 bg-gradient-to-br from-slate-50 to-violet-50/40 p-4 text-sm shadow-inner">
         <p>
-          税抜合計:{' '}
+          {t('wizard.subtotal')}{' '}
           <strong>
             <AnimatedYen value={totals.subtotalExTax} />
           </strong>
         </p>
         <p>
-          消費税（10%）:{' '}
+          {t('wizard.tax')}{' '}
           <strong>
             <AnimatedYen value={totals.tax} />
           </strong>
         </p>
         <p>
-          税込合計:{' '}
+          {t('wizard.total')}{' '}
           <strong className="text-blue-900">
             <AnimatedYen value={totals.totalInclTax} />
           </strong>
         </p>
         {subtotalExTax >= 500_000 && (
           <p className={`mt-2 ${ambiguousAlertClass()}`} data-testid="high-amount-note">
-            税抜50万円以上のため、次ステップで相見積書の添付が必要です。
+            {t('wizard.highAmount')}
           </p>
         )}
       </motion.div>
@@ -588,6 +592,7 @@ function Step2({
 }
 
 function Step3({ draft, setDraft, subtotalExTax }: { draft: OrderDraft; setDraft: (d: OrderDraft) => void; subtotalExTax: number }) {
+  const { t, label } = useLocale();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [dropBump, setDropBump] = useState(false);
 
@@ -628,8 +633,8 @@ function Step3({ draft, setDraft, subtotalExTax }: { draft: OrderDraft; setDraft
 
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm" data-testid="wizard-step-3">
-      <h3 className="font-semibold text-slate-900">3. 資料添付（発注エビデンス）</h3>
-      <p className="mt-1 text-sm text-slate-600">見積書は必須です。税抜50万円以上の場合は相見積書も必須です。</p>
+      <h3 className="font-semibold text-slate-900">{t('wizard.step3Title')}</h3>
+      <p className="mt-1 text-sm text-slate-600">{t('wizard.attachLead')}</p>
 
       <motion.div
         animate={dropBump ? { scale: [1, 1.04, 0.98, 1], borderColor: ['#cbd5e1', '#3b82f6', '#cbd5e1'] } : { scale: 1 }}
@@ -641,22 +646,22 @@ function Step3({ draft, setDraft, subtotalExTax }: { draft: OrderDraft; setDraft
           void addFiles(e.dataTransfer.files);
         }}
       >
-        <p className="text-sm text-slate-700">ファイルをドラッグ＆ドロップ（PDF / PNG / JPG / XLSX）</p>
+        <p className="text-sm text-slate-700">{t('wizard.drop')}</p>
         <JuicyButton variant="secondary" className="mt-3 px-3 py-1.5 text-sm" onClick={() => fileInputRef.current?.click()}>
-          ファイルを選択
+          {t('wizard.chooseFile')}
         </JuicyButton>
         <input ref={fileInputRef} type="file" multiple className="hidden" accept=".pdf,.png,.jpg,.jpeg,.xlsx" onChange={(e) => void addFiles(e.target.files)} />
       </motion.div>
 
       <div className="mt-3 flex flex-wrap gap-2">
         <JuicyButton variant="secondary" className="px-3 py-1.5 text-xs" data-testid="attach-sample-quote" onClick={() => addSample('quote')}>
-          サンプル見積書PDFを添付
+          {t('wizard.sampleQuote')}
         </JuicyButton>
         <JuicyButton variant="secondary" className="px-3 py-1.5 text-xs" data-testid="attach-sample-competitive" onClick={() => addSample('competitive')}>
-          サンプル相見積書PDFを添付
+          {t('wizard.sampleCompetitive')}
         </JuicyButton>
         <JuicyButton variant="secondary" className="px-3 py-1.5 text-xs" onClick={() => addSample('drawing')}>
-          サンプル図面PDFを添付
+          {t('wizard.sampleDrawing')}
         </JuicyButton>
       </div>
 
@@ -686,52 +691,53 @@ function Step3({ draft, setDraft, subtotalExTax }: { draft: OrderDraft; setDraft
               >
                 {(['見積書', '相見積書', '図面・仕様書', 'その他'] as const).map((c) => (
                   <option key={c} value={c}>
-                    {c}
+                    {label(c)}
                   </option>
                 ))}
               </select>
               <button type="button" className="text-xs text-rose-700 underline" onClick={() => setDraft({ ...draft, attachments: draft.attachments.filter((a) => a.id !== att.id) })}>
-                削除
+                {t('wizard.delete')}
               </button>
             </motion.li>
           ))}
         </ul>
       )}
       {subtotalExTax >= 500_000 && (
-        <p className="mt-3 text-sm text-amber-900">現在の税抜合計が50万円以上です。相見積書の添付が必要です。</p>
+        <p className="mt-3 text-sm text-amber-900">{t('wizard.needCompetitive')}</p>
       )}
     </section>
   );
 }
 
 function Step4({ draft, setDraft, totalInclTax }: { draft: OrderDraft; setDraft: (d: OrderDraft) => void; totalInclTax: number }) {
+  const { t, label, formatYen } = useLocale();
   const approvers = employees.filter((e) => e.canApprove);
   const approvalOnly = draft.approvalSteps.filter((s) => s.role !== '起票');
 
   return (
     <section className="space-y-4" data-testid="wizard-step-4">
-      <h3 className="font-semibold text-slate-900">4. 回付先選択（承認ルート設定）</h3>
-      <p className="text-sm text-slate-600">税込合計 {formatYen(totalInclTax)} に基づく推奨ルートを自動生成しています。必要に応じて編集できます。</p>
+      <h3 className="font-semibold text-slate-900">{t('wizard.step4Title')}</h3>
+      <p className="text-sm text-slate-600">{t('wizard.routeLead', { amount: formatYen(totalInclTax) })}</p>
       <button
         type="button"
         className="rounded border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50"
         onClick={() => setDraft({ ...draft, approvalSteps: buildAutoApprovalSteps(totalInclTax, defaultApplicant.id) })}
         data-testid="reset-approval-route"
       >
-        推奨ルートにリセット
+        {t('wizard.resetRoute')}
       </button>
       <div className="space-y-2" data-testid="approval-route-list">
         {draft.approvalSteps.map((step) => {
           if (step.role === '起票') {
             return (
               <div key={step.id} className="rounded border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600">
-                起票（申請者: {employeeName(step.approverEmployeeId ?? defaultApplicant.id)}）— 自動
+                {t('wizard.draftedBy', { name: employeeName(step.approverEmployeeId ?? defaultApplicant.id) })}
               </div>
             );
           }
           return (
             <div key={step.id} className="flex flex-wrap items-center gap-2 rounded border border-slate-200 bg-white p-3">
-              <span className="w-16 text-sm font-medium">{step.role}</span>
+              <span className="w-16 text-sm font-medium">{label(step.role)}</span>
               <select
                 className={`min-w-[200px] flex-1 rounded border border-slate-300 px-2 py-1.5 text-sm ${requiredShakeClass(!step.approverEmployeeId)}`}
                 value={step.approverEmployeeId ?? ''}
@@ -755,29 +761,29 @@ function Step4({ draft, setDraft, totalInclTax }: { draft: OrderDraft; setDraft:
                 className="text-xs text-slate-600 underline"
                 onClick={() => setDraft({ ...draft, approvalSteps: reorderStep(draft.approvalSteps, step.id, 'up') })}
               >
-                上へ
+                {t('wizard.moveUp')}
               </button>
               <button
                 type="button"
                 className="text-xs text-slate-600 underline"
                 onClick={() => setDraft({ ...draft, approvalSteps: reorderStep(draft.approvalSteps, step.id, 'down') })}
               >
-                下へ
+                {t('wizard.moveDown')}
               </button>
               <button
                 type="button"
                 className="text-xs text-rose-700 underline"
                 onClick={() => setDraft({ ...draft, approvalSteps: removeApprovalStep(draft.approvalSteps, step.id) })}
               >
-                削除
+                {t('wizard.delete')}
               </button>
             </div>
           );
         })}
-        {approvalOnly.length === 0 && <p className="text-sm text-rose-700">承認ステップがありません。</p>}
+        {approvalOnly.length === 0 && <p className="text-sm text-rose-700">{t('wizard.noSteps')}</p>}
       </div>
       <label className="block text-sm">
-        承認ステップを追加
+        {t('wizard.addStep')}
         <select
           className="mt-1 rounded border border-slate-300 px-2 py-1.5"
           defaultValue=""
@@ -788,15 +794,15 @@ function Step4({ draft, setDraft, totalInclTax }: { draft: OrderDraft; setDraft:
             e.target.value = '';
           }}
         >
-          <option value="">役割を選択</option>
-          <option value="課長">課長</option>
-          <option value="部長">部長</option>
-          <option value="購買部">購買部</option>
-          <option value="役員">役員</option>
+          <option value="">{t('wizard.pickRole')}</option>
+          <option value="課長">{label('課長')}</option>
+          <option value="部長">{label('部長')}</option>
+          <option value="購買部">{label('購買部')}</option>
+          <option value="役員">{label('役員')}</option>
         </select>
       </label>
       <fieldset className="rounded border border-slate-200 p-4">
-        <legend className="px-1 text-sm font-medium">共有先（CC）</legend>
+        <legend className="px-1 text-sm font-medium">{t('wizard.cc')}</legend>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {employees.map((emp) => (
             <label key={emp.id} className="flex items-center gap-2 text-sm">
@@ -829,24 +835,25 @@ function Step5({
   setStep: (n: number) => void;
   totals: ReturnType<typeof draftTotals>;
 }) {
+  const { t, label, formatYen } = useLocale();
   return (
     <section className="space-y-4" data-testid="wizard-step-5">
-      <h3 className="font-semibold text-slate-900">5. 最終確認</h3>
-      <SummaryBlock title="基本情報" onEdit={() => setStep(1)}>
+      <h3 className="font-semibold text-slate-900">{t('wizard.step5Title')}</h3>
+      <SummaryBlock title={t('detail.basic')} onEdit={() => setStep(1)}>
         <p className="text-sm text-slate-800">
-          {draft.orderType} / {draft.title}
+          {label(draft.orderType)} / {draft.title}
         </p>
         <p className="text-sm text-slate-600">
-          {draft.manufacturingOrderCode} · {draft.supplierName} · {draft.deliveryLocation} · 納期 {draft.desiredDeliveryDate}
+          {draft.manufacturingOrderCode} · {draft.supplierName} · {label(draft.deliveryLocation)} · {t('wizard.dueShort')} {draft.desiredDeliveryDate}
         </p>
       </SummaryBlock>
-      <SummaryBlock title="部品明細・金額" onEdit={() => setStep(2)}>
+      <SummaryBlock title={t('wizard.linesAmount')} onEdit={() => setStep(2)}>
         <LineItemsTable items={draft.lineItems} showFooter />
       </SummaryBlock>
-      <SummaryBlock title="添付資料" onEdit={() => setStep(3)}>
+      <SummaryBlock title={t('detail.attachments')} onEdit={() => setStep(3)}>
         <AttachmentList attachments={draft.attachments} />
       </SummaryBlock>
-      <SummaryBlock title="回付ルート" onEdit={() => setStep(4)}>
+      <SummaryBlock title={t('wizard.route')} onEdit={() => setStep(4)}>
         <ApprovalTimeline steps={draft.approvalSteps} />
         {draft.ccEmployeeIds.length > 0 && (
           <p className="mt-2 text-sm text-slate-600">
@@ -855,19 +862,20 @@ function Step5({
         )}
       </SummaryBlock>
       <p className="text-sm text-slate-600">
-        税込合計: <strong>{formatYen(totals.totalInclTax)}</strong> — 申請後は承認待ちとなります。
+        {t('wizard.total')} <strong>{formatYen(totals.totalInclTax)}</strong> — {t('wizard.afterSubmit')}
       </p>
     </section>
   );
 }
 
 function SummaryBlock({ title, onEdit, children }: { title: string; onEdit: () => void; children: ReactNode }) {
+  const { t } = useLocale();
   return (
     <div className="rounded border border-slate-200 bg-white p-4">
       <div className="flex items-center justify-between gap-2">
         <h4 className="font-medium text-slate-900">{title}</h4>
         <button type="button" className="text-sm text-blue-700 underline" onClick={onEdit}>
-          修正する
+          {t('wizard.revise')}
         </button>
       </div>
       <div className="mt-3">{children}</div>

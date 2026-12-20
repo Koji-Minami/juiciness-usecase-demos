@@ -11,15 +11,17 @@ import { specimenAttr } from '../lib/ui/Specimen';
 import { interceptPlainClick, rowFromEventTarget, useSelectThenNavigate } from '../lib/ui/selectThenNavigate';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { useOrders } from '../context/OrderContext';
+import { useLocale } from '../i18n/LocaleProvider';
 import type { OrderStatus, PurchaseOrder } from '../types/order';
 import { STATUS_FILTER_TABS } from '../types/order';
-import { getCurrentApprovalStepLabel } from '../utils/approvalRoute';
-import { calculateTotals, formatDate } from '../utils/totals';
+import { employeeName, getCurrentApprovalStep } from '../utils/approvalRoute';
+import { calculateTotals } from '../utils/totals';
 
 type FilterKey = OrderStatus | 'すべて';
 
 export function OrderListPage() {
   const { orders } = useOrders();
+  const { t, label } = useLocale();
   const [filter, setFilter] = useState<FilterKey>('すべて');
   const [query, setQuery] = useState('');
   const { selectedId, go } = useSelectThenNavigate();
@@ -76,7 +78,7 @@ export function OrderListPage() {
               onClick={() => {
                 setFilter(tab.key);
                 burstMinorCelebration();
-                lab.showToast('info', `フィルタ「${tab.label}」を適用しました`);
+                lab.showToast('info', t('toast.filter', { label: label(tab.key) }));
               }}
               className={`juicy-layout-shift rounded-t-lg border px-3 py-2 text-sm transition-shadow ${
                 active
@@ -87,7 +89,7 @@ export function OrderListPage() {
                 ? specimenAttr('注意の競合', 'フィルタタブの跳ね', '選択中フィルタが常時跳ねて注意を奪う')
                 : {})}
             >
-              {tab.label}
+              {label(tab.key)}
               <span
                 className={`ml-1.5 rounded-full px-1.5 text-xs tabular-nums ${
                   active ? 'bg-white/25 text-white' : 'bg-slate-200'
@@ -102,12 +104,12 @@ export function OrderListPage() {
 
       <JuicyCard className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between" hoverLift={false}>
         <label className="flex-1 text-sm text-slate-700">
-          <span className="mb-1 block font-medium">検索</span>
+          <span className="mb-1 block font-medium">{t('list.search')}</span>
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="申請番号、件名、部品名・型番、仕入先"
+            placeholder={t('list.searchPlaceholder')}
             className="w-full rounded border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400"
           />
         </label>
@@ -117,11 +119,11 @@ export function OrderListPage() {
           {...specimenAttr('待ち時間', '検索の演出ローディング', '結果表示の前に800ms待たせる')}
           onClick={() => {
             void lab.theatricalWait(WAIT_MS.action).then(() => {
-              lab.showToast('success', '検索が完了しました');
+              lab.showToast('success', t('toast.searchDone'));
             });
           }}
         >
-          検索実行
+          {t('list.searchRun')}
         </JuicyButton>
         <ListSummaryBar count={filtered.length} total={summaryTotal} />
       </JuicyCard>
@@ -132,15 +134,18 @@ export function OrderListPage() {
 }
 
 function ListSectionTitle() {
+  const { t } = useLocale();
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-      <h2 className="text-xl font-bold text-slate-900">申請済み発注の承認状況</h2>
-      <p className="mt-1 text-sm text-slate-600">発注申請の一覧表示、詳細確認、承認シミュレーションが行えます。</p>
+      <h2 className="text-xl font-bold text-slate-900">{t('list.heading')}</h2>
+      <p className="mt-1 text-sm text-slate-600">{t('list.lead')}</p>
     </motion.div>
   );
 }
 
 function ListSummaryBar({ count, total }: { count: number; total: number }) {
+  const { t } = useLocale();
+  const unit = t('list.countUnit');
   return (
     <motion.div
       layout
@@ -148,10 +153,11 @@ function ListSummaryBar({ count, total }: { count: number; total: number }) {
       className="rounded-xl border border-slate-200 bg-gradient-to-br from-slate-50 to-blue-50/50 px-4 py-3 text-sm shadow-inner"
     >
       <p className="text-slate-600">
-        表示件数: <span className="font-semibold text-slate-900 tabular-nums">{count}</span> 件
+        {t('list.count')} <span className="font-semibold text-slate-900 tabular-nums">{count}</span>
+        {unit ? ` ${unit}` : ''}
       </p>
       <p className="mt-1 text-slate-600">
-        税込合計金額:{' '}
+        {t('list.totalIncl')}{' '}
         <span className="font-bold text-blue-900">
           <AnimatedYen value={total} annotate />
         </span>
@@ -169,6 +175,7 @@ function OrderListTable({
   selectedId: string | null;
   onSelect: (to: string, id: string, row: HTMLElement) => void;
 }) {
+  const { t, label, formatRole, formatDate } = useLocale();
   return (
     <div
       className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-md ring-1 ring-slate-900/5"
@@ -177,27 +184,29 @@ function OrderListTable({
       <table className="min-w-full divide-y divide-slate-200 text-sm" data-testid="order-list-table">
         <thead className="bg-slate-100 text-left text-xs font-semibold text-slate-700">
           <tr>
-            <th className="px-3 py-2">申請番号</th>
-            <th className="px-3 py-2">ステータス</th>
-            <th className="px-3 py-2">件名・主要部品</th>
-            <th className="px-3 py-2">仕入先</th>
-            <th className="px-3 py-2">納品先</th>
-            <th className="px-3 py-2 text-right">税込合計</th>
-            <th className="px-3 py-2">承認ステップ</th>
-            <th className="px-3 py-2">希望納期 / 更新日</th>
+            <th className="px-3 py-2">{t('list.col.number')}</th>
+            <th className="px-3 py-2">{t('list.col.status')}</th>
+            <th className="px-3 py-2">{t('list.col.title')}</th>
+            <th className="px-3 py-2">{t('list.col.supplier')}</th>
+            <th className="px-3 py-2">{t('list.col.delivery')}</th>
+            <th className="px-3 py-2 text-right">{t('list.col.total')}</th>
+            <th className="px-3 py-2">{t('list.col.step')}</th>
+            <th className="px-3 py-2">{t('list.col.dates')}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
           {filtered.length === 0 && (
             <tr>
               <td colSpan={8} className="px-3 py-8 text-center text-slate-500">
-                該当する発注はありません。
+                {t('list.empty')}
               </td>
             </tr>
           )}
           {filtered.map((order, index) => {
             const { totalInclTax } = calculateTotals(order.lineItems);
             const mainPart = order.lineItems[0]?.name ?? '—';
+            const current = getCurrentApprovalStep(order.approvalSteps);
+            const stepLabel = current ? formatRole(current.role, employeeName(current.approverEmployeeId)) : '—';
             const selected = selectedId === order.id;
             const openDetail = (row: HTMLElement) => onSelect(`/orders/${order.id}`, order.id, row);
             return (
@@ -244,14 +253,14 @@ function OrderListTable({
                   <p className="line-clamp-1 text-xs text-slate-500">{mainPart}</p>
                 </td>
                 <td className="px-3 py-2 text-slate-700">{order.supplierName}</td>
-                <td className="px-3 py-2 text-slate-700">{order.deliveryLocation}</td>
+                <td className="px-3 py-2 text-slate-700">{label(order.deliveryLocation)}</td>
                 <td className="px-3 py-2 text-right font-semibold text-slate-900">
                   <AnimatedYen value={totalInclTax} />
                 </td>
-                <td className="px-3 py-2 text-slate-700">{getCurrentApprovalStepLabel(order.approvalSteps)}</td>
+                <td className="px-3 py-2 text-slate-700">{stepLabel}</td>
                 <td className="px-3 py-2 text-xs whitespace-nowrap text-slate-600">
-                  <p>納期: {formatDate(order.desiredDeliveryDate)}</p>
-                  <p className="text-slate-500">更新: {formatDate(order.updatedAt)}</p>
+                  <p>{t('list.due')} {formatDate(order.desiredDeliveryDate)}</p>
+                  <p className="text-slate-500">{t('list.updated')} {formatDate(order.updatedAt)}</p>
                 </td>
               </motion.tr>
             );

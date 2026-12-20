@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
+import { useLocale } from '../../i18n/LocaleProvider';
 
 interface ModalProps {
   open: boolean;
@@ -9,6 +10,7 @@ interface ModalProps {
 }
 
 export function Modal({ open, title, onClose, children, wide }: ModalProps) {
+  const { t } = useLocale();
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -25,7 +27,7 @@ export function Modal({ open, title, onClose, children, wide }: ModalProps) {
       <button
         type="button"
         className="absolute inset-0 bg-slate-900/40"
-        aria-label="閉じる"
+        aria-label={t('modal.close')}
         onClick={onClose}
       />
       <div
@@ -39,6 +41,7 @@ export function Modal({ open, title, onClose, children, wide }: ModalProps) {
 }
 
 function ModalHeader({ title, onClose }: { title: string; onClose: () => void }) {
+  const { t } = useLocale();
   return (
     <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
       <h2 className="text-base font-semibold text-slate-900">{title}</h2>
@@ -47,7 +50,7 @@ function ModalHeader({ title, onClose }: { title: string; onClose: () => void })
         onClick={onClose}
         className="rounded border border-slate-300 px-2 py-1 text-sm text-slate-700 hover:bg-slate-50"
       >
-        閉じる
+        {t('modal.close')}
       </button>
     </div>
   );

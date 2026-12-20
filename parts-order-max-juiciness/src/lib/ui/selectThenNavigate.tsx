@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
+import { useLocale } from '../../i18n/LocaleProvider';
 import { useJuicinessLab } from './lab/juicinessLabContext';
 import { WAIT_MS } from './lab/types';
 
@@ -80,6 +81,7 @@ export function rowFromEventTarget(target: EventTarget | null): HTMLElement | nu
 export function SelectTransitionProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { addWait } = useJuicinessLab();
+  const { t } = useLocale();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [flight, setFlight] = useState<FlightState | null>(null);
   const [pulling, setPulling] = useState(false);
@@ -135,7 +137,7 @@ export function SelectTransitionProvider({ children }: { children: ReactNode }) 
         createPortal(
           <div className="pointer-events-none fixed inset-0 z-[70] flex items-center justify-center bg-violet-900/20">
             <div className="rounded-2xl border border-violet-300 bg-white px-6 py-4 text-sm font-bold text-violet-900 shadow-xl">
-              一覧へ戻る演出中…
+              {t('lab.backing')}
             </div>
           </div>,
           document.body,

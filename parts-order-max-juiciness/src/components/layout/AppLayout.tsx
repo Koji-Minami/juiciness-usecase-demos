@@ -6,12 +6,15 @@ import { useJuicinessLab } from '../../lib/ui/lab/juicinessLabContext';
 import { Specimen, specimenAttr } from '../../lib/ui/Specimen';
 import { useSelectThenNavigate } from '../../lib/ui/selectThenNavigate';
 import { useOrders } from '../../context/OrderContext';
+import { useLocale } from '../../i18n/LocaleProvider';
+import { LanguageSwitch } from './LanguageSwitch';
 
 export function AppLayout() {
   const { orders, resetDemoData } = useOrders();
   const location = useLocation();
   const { pulling } = useSelectThenNavigate();
   const lab = useJuicinessLab();
+  const { t } = useLocale();
   const inspectionPendingCount = orders.filter((o) => o.status === '検収待ち').length;
 
   const newActive = location.pathname === '/orders/new';
@@ -29,7 +32,7 @@ export function AppLayout() {
         >
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
             <motion.div initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }}>
-              <p className="text-xs font-medium tracking-wide text-slate-500">東洋精機製作所</p>
+              <p className="text-xs font-medium tracking-wide text-slate-500">{t('app.company')}</p>
               <h1 className="text-lg font-bold text-slate-900">
                 <span
                   className="juicy-logo-wobble mr-1 inline-block"
@@ -37,7 +40,7 @@ export function AppLayout() {
                 >
                   ⚙
                 </span>
-                部品発注システム
+                {t('app.product')}
                 <span className="ml-2 inline-flex items-center rounded-full bg-gradient-to-r from-violet-600 to-blue-600 px-2.5 py-0.5 text-xs font-semibold text-white shadow-md shadow-violet-500/30">
                   Max Juiciness
                 </span>
@@ -48,19 +51,20 @@ export function AppLayout() {
               </h1>
             </motion.div>
             <nav className="flex flex-wrap items-center gap-2">
+              <LanguageSwitch />
               <JuicyNavLink active={listActive}>
                 <Link to="/" className={juicyNavLinkClass(listActive, 'slate')}>
-                  発注一覧・承認状況
+                  {t('nav.list')}
                 </Link>
               </JuicyNavLink>
               <JuicyNavLink active={newActive}>
                 <Link to="/orders/new" className={juicyNavLinkClass(newActive, 'blue')}>
-                  新規発注申請
+                  {t('nav.new')}
                 </Link>
               </JuicyNavLink>
               <JuicyNavLink active={inspectionActive}>
                 <Link to="/inspection" className={juicyNavLinkClass(inspectionActive, 'sky')}>
-                  検収処理
+                  {t('nav.inspection')}
                   {inspectionPendingCount > 0 && (
                     <span
                       className="juicy-badge-bounce ml-1.5 rounded-full bg-sky-200 px-1.5 text-xs font-semibold tabular-nums text-sky-900"
@@ -79,7 +83,7 @@ export function AppLayout() {
                   as="span"
                   className="rounded-full border border-amber-400 bg-amber-100 px-2 py-1 text-xs font-bold text-amber-950"
                 >
-                  🏆 {lab.submitStreak}件連続で申請しました！
+                  {t('lab.streak', { count: lab.submitStreak })}
                 </Specimen>
               )}
               <JuicyButton
@@ -87,14 +91,14 @@ export function AppLayout() {
                 className="px-3 py-1.5 text-sm"
                 {...specimenAttr('重みの均一化', '危険操作も同じ跳ね', '初期化ボタンも承認と同じホバー跳ねと祝福確認になる')}
                 onClick={() => {
-                  void lab.askCelebrationConfirm('データを初期化しますか？', 'サンプルデータを初期状態に戻します。準備はいいですか？🎉').then((ok) => {
+                  void lab.askCelebrationConfirm(t('confirm.resetTitle'), t('confirm.resetBody')).then((ok) => {
                     if (!ok) return;
                     resetDemoData();
                     window.location.href = '/';
                   });
                 }}
               >
-                デモデータを初期化
+                {t('nav.reset')}
               </JuicyButton>
             </nav>
           </div>

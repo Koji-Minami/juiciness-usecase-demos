@@ -2,6 +2,7 @@ import { MotionConfig } from 'motion/react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from './components/layout/AppLayout';
 import { OrderProvider } from './context/OrderContext';
+import { LocaleProvider } from './i18n/LocaleProvider';
 import { JuicinessLabProvider } from './lib/ui/lab/JuicinessLabProvider';
 import { SelectTransitionProvider } from './lib/ui/selectThenNavigate';
 import { InspectionDetailPage } from './pages/InspectionDetailPage';
@@ -12,6 +13,7 @@ import { WizardPage } from './pages/WizardPage';
 
 export default function App() {
   return (
+    <LocaleProvider>
     <MotionConfig reducedMotion="never">
       <JuicinessLabProvider>
         <OrderProvider>
@@ -33,5 +35,6 @@ export default function App() {
         </OrderProvider>
       </JuicinessLabProvider>
     </MotionConfig>
+    </LocaleProvider>
   );
 }

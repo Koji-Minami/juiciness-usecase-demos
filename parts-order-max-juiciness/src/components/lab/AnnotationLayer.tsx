@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { useLocale } from '../../i18n/LocaleProvider';
+import { translateSpecimen } from '../../i18n/specimens';
 import { useJuicinessLab } from '../../lib/ui/lab/juicinessLabContext';
 
 type OverlayLabel = {
@@ -133,6 +135,7 @@ function collectLabels(): OverlayLabel[] {
 
 export function AnnotationLayer() {
   const { annotationMode, waitMs, infiniteCount, celebrationCount } = useJuicinessLab();
+  const { t, locale } = useLocale();
   const [labels, setLabels] = useState<OverlayLabel[]>([]);
 
   useEffect(() => {
@@ -142,7 +145,16 @@ export function AnnotationLayer() {
       return;
     }
     document.body.style.paddingRight = `${RAIL_WIDTH}px`;
-    const refresh = () => setLabels(collectLabels());
+    const refresh = () =>
+      setLabels(
+        collectLabels().map((item) => {
+          const [category, name, harm] = item.key.split('|');
+          return {
+            ...item,
+            text: `[${translateSpecimen(locale, category)}] ${translateSpecimen(locale, name)} — ${translateSpecimen(locale, harm)}`,
+          };
+        }),
+      );
     refresh();
     const timer = window.setInterval(refresh, 250);
     window.addEventListener('scroll', refresh, true);
@@ -153,7 +165,7 @@ export function AnnotationLayer() {
       window.removeEventListener('resize', refresh);
       document.body.style.paddingRight = '';
     };
-  }, [annotationMode]);
+  }, [annotationMode, locale]);
 
   if (!annotationMode) return null;
 
@@ -171,21 +183,21 @@ export function AnnotationLayer() {
         </span>
       ))}
       <aside className="absolute top-0 right-0 z-[83] flex h-full w-[292px] flex-col border-l border-amber-300 bg-amber-50/95 p-3 pb-20 shadow-xl">
-        <p className="text-[11px] font-black text-amber-950">注釈モード</p>
-        <p className="mb-2 text-[10px] leading-snug text-amber-900">演出は止めずに、番号バッジと右の凡例で示しています。</p>
+        <p className="text-[11px] font-black text-amber-950">{t('lab.annotation')}</p>
+        <p className="mb-2 text-[10px] leading-snug text-amber-900">{t('lab.annotationLead')}</p>
         <div
           className="relative z-[84] mb-2 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-[11px] leading-relaxed text-slate-800"
           data-testid="juiciness-meter"
           data-specimen="注意の競合|演出メーター常時表示|作業中も計測値が視界の端で主張し続ける"
         >
           <p>
-            累積演出待ち <span className="font-bold tabular-nums">{waitMs}</span> ms
+            {t('lab.waitMs')} <span className="font-bold tabular-nums">{waitMs}</span> ms
           </p>
           <p>
-            無限アニメ <span className="font-bold tabular-nums">{infiniteCount}</span> 個
+            {t('lab.infinite')} <span className="font-bold tabular-nums">{infiniteCount}</span> {t('lab.infiniteUnit')}
           </p>
           <p>
-            祝福発火 <span className="font-bold tabular-nums">{celebrationCount}</span> 回
+            {t('lab.celebrations')} <span className="font-bold tabular-nums">{celebrationCount}</span> {t('lab.celebrationUnit')}
           </p>
         </div>
         <ol className="min-h-0 flex-1 space-y-1.5 overflow-auto">

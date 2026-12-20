@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
 import { useState } from 'react';
+import { useLocale } from '../../i18n/LocaleProvider';
 import type { Attachment } from '../../types/order';
 import { formatFileSize } from '../../utils/totals';
 import { Modal } from '../ui/Modal';
@@ -12,10 +13,11 @@ const categoryColors: Record<Attachment['category'], string> = {
 };
 
 export function AttachmentList({ attachments, editable }: { attachments: Attachment[]; editable?: boolean; onChange?: (next: Attachment[]) => void }) {
+  const { t, label } = useLocale();
   const [preview, setPreview] = useState<Attachment | null>(null);
 
   if (attachments.length === 0) {
-    return <p className="text-sm text-slate-500">添付資料はありません。</p>;
+    return <p className="text-sm text-slate-500">{t('attach.empty')}</p>;
   }
 
   return (
@@ -34,7 +36,7 @@ export function AttachmentList({ attachments, editable }: { attachments: Attachm
               <p className="truncate font-medium text-slate-900">{file.fileName}</p>
               <p className="text-xs text-slate-500">{formatFileSize(file.sizeBytes)}</p>
             </div>
-            <span className={`rounded border px-2 py-0.5 text-xs ${categoryColors[file.category]}`}>{file.category}</span>
+            <span className={`rounded border px-2 py-0.5 text-xs ${categoryColors[file.category]}`}>{label(file.category)}</span>
             <motion.button
               type="button"
               whileHover={{ scale: 1.05 }}
@@ -42,7 +44,7 @@ export function AttachmentList({ attachments, editable }: { attachments: Attachm
               className="rounded-lg border border-slate-300 px-2 py-1 text-xs text-slate-700 hover:bg-slate-50"
               onClick={() => setPreview(file)}
             >
-              プレビュー
+              {t('attach.preview')}
             </motion.button>
           </motion.li>
         ))}
@@ -51,11 +53,11 @@ export function AttachmentList({ attachments, editable }: { attachments: Attachm
         {preview?.previewContent ? (
           <iframe title={preview.fileName} src={preview.previewContent} className="h-[70vh] w-full rounded border border-slate-200" />
         ) : (
-          <p className="text-sm text-slate-600">プレビューを表示できません。</p>
+          <p className="text-sm text-slate-600">{t('attach.noPreview')}</p>
         )}
       </Modal>
       {editable && (
-        <p className="mt-1 text-xs text-slate-500">※ 一覧画面では読み取り専用です。編集は申請フローから行えます。</p>
+        <p className="mt-1 text-xs text-slate-500">{t('attach.readonly')}</p>
       )}
     </>
   );

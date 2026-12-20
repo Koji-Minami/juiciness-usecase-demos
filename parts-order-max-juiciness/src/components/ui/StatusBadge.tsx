@@ -1,8 +1,10 @@
 import { motion } from 'motion/react';
+import { useLocale } from '../../i18n/LocaleProvider';
 import type { OrderStatus } from '../../types/order';
 import { specimenAttr } from '../../lib/ui/Specimen';
 
 export function StatusBadge({ status, annotate = false }: { status: OrderStatus; annotate?: boolean }) {
+  const { label } = useLocale();
   return (
     <motion.span
       layout
@@ -15,7 +17,7 @@ export function StatusBadge({ status, annotate = false }: { status: OrderStatus;
         ? specimenAttr('意味の曖昧化', '虹色ステータス', '状態の区別を色に頼れなくし、虹色が意味を薄める')
         : {})}
     >
-      {status}
+      {label(status)}
     </motion.span>
   );
 }

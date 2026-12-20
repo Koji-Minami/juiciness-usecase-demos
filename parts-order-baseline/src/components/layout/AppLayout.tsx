@@ -1,9 +1,12 @@
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useOrders } from '../../context/OrderContext';
+import { useLocale } from '../../i18n/LocaleProvider';
+import { LanguageSwitch } from './LanguageSwitch';
 
 export function AppLayout() {
   const { orders, resetDemoData } = useOrders();
   const location = useLocation();
+  const { t } = useLocale();
   const inspectionPendingCount = orders.filter((o) => o.status === '検収待ち').length;
 
   return (
@@ -11,10 +14,11 @@ export function AppLayout() {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div>
-            <p className="text-xs font-medium tracking-wide text-slate-500">東洋精機製作所</p>
-            <h1 className="text-lg font-semibold text-slate-900">部品発注システム（通常版）</h1>
+            <p className="text-xs font-medium tracking-wide text-slate-500">{t('app.company')}</p>
+            <h1 className="text-lg font-semibold text-slate-900">{t('app.title')}</h1>
           </div>
           <nav className="flex flex-wrap items-center gap-2">
+            <LanguageSwitch />
             <Link
               to="/"
               className={`rounded border px-3 py-1.5 text-sm ${
@@ -23,7 +27,7 @@ export function AppLayout() {
                   : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
               }`}
             >
-              発注一覧・承認状況
+              {t('nav.list')}
             </Link>
             <Link
               to="/orders/new"
@@ -33,7 +37,7 @@ export function AppLayout() {
                   : 'border-blue-600 bg-blue-600 text-white hover:bg-blue-700'
               }`}
             >
-              新規発注申請
+              {t('nav.new')}
             </Link>
             <Link
               to="/inspection"
@@ -43,7 +47,7 @@ export function AppLayout() {
                   : 'border-sky-600 bg-white text-sky-800 hover:bg-sky-50'
               }`}
             >
-              検収処理
+              {t('nav.inspection')}
               {inspectionPendingCount > 0 && (
                 <span className="ml-1.5 rounded bg-sky-200 px-1.5 text-xs font-semibold tabular-nums text-sky-900">
                   {inspectionPendingCount}
@@ -53,14 +57,14 @@ export function AppLayout() {
             <button
               type="button"
               onClick={() => {
-                if (window.confirm('サンプルデータを初期状態に戻します。よろしいですか？')) {
+                if (window.confirm(t('nav.resetConfirm'))) {
                   resetDemoData();
                   window.location.href = '/';
                 }
               }}
               className="rounded border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50"
             >
-              デモデータを初期化
+              {t('nav.reset')}
             </button>
           </nav>
         </div>

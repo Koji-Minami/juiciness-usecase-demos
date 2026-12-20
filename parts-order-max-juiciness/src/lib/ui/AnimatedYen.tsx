@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { formatYen } from '../../utils/totals';
+import { useLocale } from '../../i18n/LocaleProvider';
 import { specimenAttr } from './Specimen';
 
 export function AnimatedYen({
@@ -11,6 +11,7 @@ export function AnimatedYen({
   className?: string;
   annotate?: boolean;
 }) {
+  const { formatYen } = useLocale();
   const [display, setDisplay] = useState(value);
   const frameRef = useRef<number | null>(null);
   const fromRef = useRef(value);

@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from './components/layout/AppLayout';
 import { OrderProvider } from './context/OrderContext';
+import { LocaleProvider } from './i18n/LocaleProvider';
 import { InspectionDetailPage } from './pages/InspectionDetailPage';
 import { InspectionListPage } from './pages/InspectionListPage';
 import { OrderDetailPage } from './pages/OrderDetailPage';
@@ -9,6 +10,7 @@ import { WizardPage } from './pages/WizardPage';
 
 export default function App() {
   return (
+    <LocaleProvider>
     <OrderProvider>
       <BrowserRouter>
         <Routes>
@@ -24,5 +26,6 @@ export default function App() {
         </Routes>
       </BrowserRouter>
     </OrderProvider>
+    </LocaleProvider>
   );
 }

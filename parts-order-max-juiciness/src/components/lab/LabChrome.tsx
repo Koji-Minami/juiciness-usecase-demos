@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect } from 'react';
+import { useLocale } from '../../i18n/LocaleProvider';
 import { juicyHover, juicyTap } from '../../lib/ui/JuicyButton';
 import { useJuicinessLab } from '../../lib/ui/lab/juicinessLabContext';
 import { Specimen } from '../../lib/ui/Specimen';
@@ -8,6 +9,7 @@ import { CursorTrail } from './CursorTrail';
 
 export function LabChrome() {
   const lab = useJuicinessLab();
+  const { t } = useLocale();
 
   useEffect(() => {
     document.documentElement.dataset.annotation = lab.annotationMode ? 'on' : 'off';
@@ -30,13 +32,13 @@ export function LabChrome() {
             data-testid="juiciness-meter"
           >
             <p>
-              累積演出待ち <span className="font-bold tabular-nums">{lab.waitMs}</span> ms
+              {t('lab.waitMs')} <span className="font-bold tabular-nums">{lab.waitMs}</span> ms
             </p>
             <p>
-              無限アニメ <span className="font-bold tabular-nums">{lab.infiniteCount}</span> 個
+              {t('lab.infinite')} <span className="font-bold tabular-nums">{lab.infiniteCount}</span> {t('lab.infiniteUnit')}
             </p>
             <p>
-              祝福発火 <span className="font-bold tabular-nums">{lab.celebrationCount}</span> 回
+              {t('lab.celebrations')} <span className="font-bold tabular-nums">{lab.celebrationCount}</span> {t('lab.celebrationUnit')}
             </p>
           </div>
         </Specimen>
@@ -56,7 +58,7 @@ export function LabChrome() {
           onClick={() => lab.setAnnotationMode(!lab.annotationMode)}
           className="juicy-layout-shift rounded-full border border-violet-500 bg-violet-600 px-4 py-2 text-sm font-bold text-white shadow-lg"
         >
-          注釈モード {lab.annotationMode ? 'ON' : 'OFF'}
+          {t('lab.annotation')} {lab.annotationMode ? 'ON' : 'OFF'}
         </motion.button>
       </Specimen>
 
@@ -76,7 +78,7 @@ export function LabChrome() {
               className="w-72 rounded-2xl border border-white/40 bg-white p-5 shadow-2xl"
             >
               <div className="juicy-spinner mx-auto h-10 w-10 rounded-full border-4 border-violet-200 border-t-violet-600" />
-              <p className="mt-3 text-center text-sm font-semibold text-slate-800">処理を演出しています…</p>
+              <p className="mt-3 text-center text-sm font-semibold text-slate-800">{t('lab.loading')}</p>
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-blue-500 via-violet-500 to-fuchsia-500 transition-[width] duration-200"
@@ -129,7 +131,7 @@ export function LabChrome() {
                 onClick={lab.closeBlessing}
                 className="juicy-layout-shift mt-5 rounded-lg border border-violet-500 bg-violet-600 px-4 py-2 text-sm font-bold text-white"
               >
-                閉じる
+                {t('lab.close')}
               </motion.button>
             </Specimen>
           </div>
@@ -157,7 +159,7 @@ export function LabChrome() {
                   onClick={() => lab.resolveConfirm(false)}
                   className="juicy-layout-shift rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm"
                 >
-                  やめておく
+                  {t('lab.cancel')}
                 </motion.button>
                 <motion.button
                   type="button"
@@ -167,7 +169,7 @@ export function LabChrome() {
                   onClick={() => lab.resolveConfirm(true)}
                   className="juicy-layout-shift rounded-lg border border-violet-500 bg-violet-600 px-4 py-2 text-sm font-bold text-white"
                 >
-                  おめでとう、実行する
+                  {t('lab.confirmOk')}
                 </motion.button>
               </div>
             </Specimen>
@@ -179,6 +181,8 @@ export function LabChrome() {
 }
 
 export function FooterMarquee() {
+  const { t } = useLocale();
+  const marquee = t('lab.marquee');
   return (
     <Specimen
       category="注意の競合"
@@ -189,8 +193,7 @@ export function FooterMarquee() {
     >
       <div className="juicy-footer-marquee overflow-hidden">
         <div className="juicy-marquee whitespace-nowrap text-sm font-semibold text-violet-800" data-testid="footer-marquee">
-          ✦ 東洋精機 部品発注 Max Juiciness 標本 ✦ 演出のための待ち時間があります ✦ 紙吹雪は日常操作でも出ます ✦
-          東洋精機 部品発注 Max Juiciness 標本 ✦ 演出のための待ち時間があります ✦ 紙吹雪は日常操作でも出ます ✦
+          {marquee} {marquee}
         </div>
       </div>
     </Specimen>
