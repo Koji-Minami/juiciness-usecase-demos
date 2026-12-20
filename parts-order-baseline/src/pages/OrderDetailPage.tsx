@@ -1,0 +1,277 @@
+import { useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ApprovalTimeline } from '../components/orders/ApprovalTimeline';
+import { AttachmentList } from '../components/orders/AttachmentList';
+import { LineItemsTable } from '../components/orders/LineItemsTable';
+import { StatusBadge } from '../components/ui/StatusBadge';
+import { useOrders } from '../context/OrderContext';
+import type { PurchaseOrder } from '../types/order';
+import {
+  employeeName,
+  getCurrentApprovalStep,
+  isApprovalComplete,
+  orderStatusFromSteps,
+  simulateApprove,
+  simulateReject,
+} from '../utils/approvalRoute';
+import { formatDate, formatDateTime } from '../utils/totals';
+
+export function OrderDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { getOrder, upsertOrder } = useOrders();
+  const order = id ? getOrder(id) : undefined;
+
+  const [approveComment, setApproveComment] = useState('');
+  const [rejectReason, setRejectReason] = useState('');
+
+  if (!order) {
+    return <PageNotFound />;
+  }
+
+  const currentStep = getCurrentApprovalStep(order.approvalSteps);
+  const canSimulate = order.status === '承認待ち' && currentStep;
+  const canEdit = order.status === '下書き' || order.status === '差し戻し';
+
+  const handleApprove = () => {
+    const steps = simulateApprove(order.approvalSteps, approveComment);
+    const status = orderStatusFromSteps(steps, '承認待ち');
+    upsertOrder({
+      ...order,
+      approvalSteps: steps,
+      status: isApprovalComplete(steps) ? '検収待ち' : status,
+      updatedAt: new Date().toISOString(),
+    });
+    setApproveComment('');
+  };
+
+  const handleReject = () => {
+    const reason = rejectReason.trim();
+    if (!reason) {
+      window.alert('差し戻し理由を入力してください。');
+      return;
+    }
+    const steps = simulateReject(order.approvalSteps, reason);
+    upsertOrder({
+      ...order,
+      approvalSteps: steps,
+      status: '差し戻し',
+      rejectionReason: reason,
+      updatedAt: new Date().toISOString(),
+    });
+    setRejectReason('');
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <DetailHeader order={order} />
+        <StatusBadge status={order.status} />
+      </div>
+
+      {order.status === '差し戻し' && order.rejectionReason && (
+        <div className="rounded border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-900" data-testid="rejection-banner">
+          <p className="font-semibold">差し戻し理由</p>
+          <p className="mt-1">{order.rejectionReason}</p>
+        </div>
+      )}
+
+      {order.status === '検収待ち' && (
+        <div className="rounded border border-sky-300 bg-sky-50 px-4 py-3 text-sm text-sky-950" data-testid="inspection-pending-banner">
+          <p className="font-semibold">検収待ち</p>
+          <p className="mt-1">承認・発注手続きが完了しました。納品物の受入検収を実施してください。</p>
+          <Link
+            to={`/inspection/${order.id}`}
+            className="mt-2 inline-flex rounded border border-sky-700 bg-sky-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-800"
+          >
+            検収画面を開く
+          </Link>
+        </div>
+      )}
+
+      {canEdit && (
+        <div>
+          <Link
+            to={`/orders/${order.id}/edit`}
+            className="inline-flex rounded border border-blue-600 bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+            data-testid="edit-resubmit-button"
+          >
+            {order.status === '下書き' ? '入力を再開' : '編集して再申請'}
+          </Link>
+        </div>
+      )}
+
+      <section className="rounded border border-slate-200 bg-white p-4">
+        <h3 className="text-base font-semibold text-slate-900">基本情報</h3>
+        <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+          <DetailField label="発注種別" value={order.orderType} />
+          <DetailField label="製造指図番号" value={order.manufacturingOrderCode} />
+          <DetailField label="仕入先" value={order.supplierName} />
+          <DetailField label="納品先工場・ライン" value={order.deliveryLocation} />
+          <DetailField label="希望納期" value={formatDate(order.desiredDeliveryDate)} />
+          <DetailField label="申請番号" value={order.applicationNumber} />
+          {order.backgroundNote && (
+            <div className="sm:col-span-2">
+              <dt className="text-slate-500">発注背景・備考</dt>
+              <dd className="mt-0.5 text-slate-900">{order.backgroundNote}</dd>
+            </div>
+          )}
+        </dl>
+      </section>
+
+      <section>
+        <h3 className="mb-2 text-base font-semibold text-slate-900">部品明細</h3>
+        <LineItemsTable items={order.lineItems} showFooter />
+      </section>
+
+      <section>
+        <h3 className="mb-2 text-base font-semibold text-slate-900">添付資料</h3>
+        <AttachmentList attachments={order.attachments} />
+      </section>
+
+      <section>
+        <h3 className="mb-3 text-base font-semibold text-slate-900">承認タイムライン</h3>
+        <ApprovalTimeline steps={order.approvalSteps} />
+      </section>
+
+      {order.inspection && (
+        <section className="rounded border border-slate-200 bg-white p-4" data-testid="inspection-record">
+          <h3 className="text-base font-semibold text-slate-900">検収記録</h3>
+          <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+            <DetailField label="検収結果" value={order.inspection.result} />
+            <DetailField label="検収日時" value={formatDateTime(order.inspection.inspectedAt)} />
+            <DetailField label="検収担当" value={employeeName(order.inspection.inspectorEmployeeId)} />
+            {order.inspection.comment && (
+              <div className="sm:col-span-2">
+                <dt className="text-slate-500">コメント</dt>
+                <dd className="text-slate-900">{order.inspection.comment}</dd>
+              </div>
+            )}
+          </dl>
+        </section>
+      )}
+
+      {canSimulate && currentStep && (
+        <section className="rounded border-2 border-dashed border-amber-400 bg-amber-50/50 p-4" data-testid="approver-simulation">
+          <h3 className="text-base font-semibold text-amber-950">承認者シミュレーション（デモ）</h3>
+          <p className="mt-1 text-sm text-amber-900">
+            現在の承認者: {currentStep.role} — {employeeName(currentStep.approverEmployeeId)}
+          </p>
+          <ApprovalSimulationForm
+            approveComment={approveComment}
+            rejectReason={rejectReason}
+            onApproveComment={setApproveComment}
+            onRejectReason={setRejectReason}
+            onApprove={handleApprove}
+            onReject={handleReject}
+          />
+        </section>
+      )}
+
+      <BackButton onBack={() => navigate('/')} />
+    </div>
+  );
+}
+
+function DetailHeader({ order }: { order: PurchaseOrder }) {
+  return (
+    <div>
+      <p className="text-sm text-slate-500">
+        <Link to="/" className="text-blue-700 hover:underline">
+          一覧
+        </Link>{' '}
+        / {order.applicationNumber}
+      </p>
+      <h2 className="mt-1 text-xl font-semibold text-slate-900">{order.title}</h2>
+    </div>
+  );
+}
+
+function DetailField({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-slate-500">{label}</dt>
+      <dd className="font-medium text-slate-900">{value}</dd>
+    </div>
+  );
+}
+
+function ApprovalSimulationForm({
+  approveComment,
+  rejectReason,
+  onApproveComment,
+  onRejectReason,
+  onApprove,
+  onReject,
+}: {
+  approveComment: string;
+  rejectReason: string;
+  onApproveComment: (v: string) => void;
+  onRejectReason: (v: string) => void;
+  onApprove: () => void;
+  onReject: () => void;
+}) {
+  return (
+    <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className="space-y-2">
+        <label className="block text-sm font-medium text-slate-800">承認コメント（任意）</label>
+        <textarea
+          value={approveComment}
+          onChange={(e) => onApproveComment(e.target.value)}
+          rows={3}
+          className="w-full rounded border border-slate-300 px-3 py-2 text-sm"
+          placeholder="承認時のコメント"
+        />
+        <button
+          type="button"
+          data-testid="simulate-approve"
+          onClick={onApprove}
+          className="rounded border border-emerald-700 bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800"
+        >
+          承認する
+        </button>
+      </div>
+      <div className="space-y-2">
+        <label className="block text-sm font-medium text-slate-800">差し戻し理由（必須）</label>
+        <textarea
+          value={rejectReason}
+          onChange={(e) => onRejectReason(e.target.value)}
+          rows={3}
+          className="w-full rounded border border-slate-300 px-3 py-2 text-sm"
+          placeholder="差し戻しの理由を入力"
+        />
+        <button
+          type="button"
+          data-testid="simulate-reject"
+          onClick={onReject}
+          className="rounded border border-rose-700 bg-white px-4 py-2 text-sm font-medium text-rose-800 hover:bg-rose-50"
+        >
+          差し戻す
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function PageNotFound() {
+  return (
+    <div className="rounded border border-slate-200 bg-white p-8 text-center">
+      <p className="text-slate-700">指定された発注が見つかりません。</p>
+      <Link to="/" className="mt-4 inline-block text-blue-700 hover:underline">
+        一覧へ
+      </Link>
+    </div>
+  );
+}
+
+function BackButton({ onBack }: { onBack: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onBack}
+      className="rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
+    >
+      一覧に戻る
+    </button>
+  );
+}
