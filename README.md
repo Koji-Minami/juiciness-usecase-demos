@@ -26,7 +26,7 @@ UI **Juiciness**（操作感・リッチさ）を **通常版 / Max / Appropriat
 | ディレクトリ | 版 | 状態 |
 |-------------|-----|------|
 | [`parts-order-baseline/`](./parts-order-baseline/) | 通常版 | 実装済み |
-| `parts-order-max-juiciness/` | Max Juiciness | **未作成**（baseline から派生） |
+| [`parts-order-max-juiciness/`](./parts-order-max-juiciness/) | Max Juiciness | 実装済み（baseline から派生） |
 | `parts-order-appropriate-juiciness/` | Appropriate Juiciness | **未作成**（baseline から派生） |
 
 ## 開発の始め方
