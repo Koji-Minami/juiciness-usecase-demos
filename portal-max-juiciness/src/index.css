@@ -97,6 +97,14 @@ body {
   animation: juicy-shimmer 2.5s linear infinite;
 }
 
+.juicy-carousel-shell {
+  animation: juicy-card-border 1.6s ease-in-out infinite;
+}
+
+.juicy-news-row {
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .juicy-header-band,
   .juicy-importance-uniform,

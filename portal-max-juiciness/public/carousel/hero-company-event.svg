@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" role="img" aria-label="社内イベント（架空）">
+  <rect width="1200" height="520" fill="#1e1b4b"/>
+  <circle cx="200" cy="120" r="80" fill="#f472b6" opacity="0.6"/>
+  <circle cx="1000" cy="100" r="100" fill="#38bdf8" opacity="0.5"/>
+  <rect x="180" y="200" width="840" height="220" rx="24" fill="#312e81"/>
+  <rect x="220" y="240" width="760" height="140" rx="16" fill="#4f46e5"/>
+  <text x="260" y="310" font-family="sans-serif" font-size="42" fill="#fde68a" font-weight="800">忘年会・社内行事</text>
+  <text x="260" y="360" font-family="sans-serif" font-size="22" fill="#e0e7ff">総務部イベント（デモ）</text>
+  <circle cx="920" cy="310" r="48" fill="#fbbf24"/>
+  <text x="902" y="322" font-size="36">🎉</text>
+</svg>

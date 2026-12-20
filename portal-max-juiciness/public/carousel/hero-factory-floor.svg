@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" role="img" aria-label="第1工場の組立ライン（架空）">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="100%" stop-color="#e0f2fe"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="520" fill="url(#sky)"/>
+  <rect y="340" width="1200" height="180" fill="url(#floor)"/>
+  <rect x="80" y="120" width="320" height="220" rx="8" fill="#94a3b8"/>
+  <rect x="420" y="80" width="380" height="260" rx="8" fill="#cbd5e1"/>
+  <rect x="840" y="140" width="260" height="200" rx="8" fill="#94a3b8"/>
+  <rect x="140" y="280" width="200" height="60" rx="4" fill="#f59e0b"/>
+  <rect x="480" y="260" width="260" height="80" rx="4" fill="#3b82f6"/>
+  <circle cx="300" cy="310" r="28" fill="#1e293b"/>
+  <circle cx="620" cy="300" r="32" fill="#1e293b"/>
+  <text x="90" y="48" font-family="sans-serif" font-size="28" fill="#0f172a" font-weight="700">東洋精機製作所 第1工場</text>
+  <text x="90" y="78" font-family="sans-serif" font-size="18" fill="#334155">組立ライン・品質チェック（デモ用イラスト）</text>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" role="img" aria-label="本社オフィス年末年始（架空）">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="50%" stop-color="#fce7f3"/>
+      <stop offset="100%" stop-color="#dbeafe"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="520" fill="url(#g)"/>
+  <rect x="120" y="100" width="960" height="320" rx="16" fill="#fff" stroke="#cbd5e1" stroke-width="4"/>
+  <rect x="160" y="140" width="200" height="120" rx="8" fill="#e2e8f0"/>
+  <rect x="400" y="140" width="200" height="120" rx="8" fill="#e2e8f0"/>
+  <rect x="640" y="140" width="200" height="120" rx="8" fill="#e2e8f0"/>
+  <rect x="880" y="140" width="160" height="240" rx="8" fill="#fef9c3"/>
+  <rect x="200" y="300" width="680" height="80" rx="40" fill="#38bdf8" opacity="0.35"/>
+  <text x="140" y="64" font-family="sans-serif" font-size="30" fill="#7c2d12" font-weight="700">本社オフィス・年末年始のご案内</text>
+  <text x="140" y="96" font-family="sans-serif" font-size="18" fill="#9a3412">横浜・旭区（架空）</text>
+</svg>

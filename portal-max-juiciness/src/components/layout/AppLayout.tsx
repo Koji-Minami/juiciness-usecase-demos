@@ -1,14 +1,11 @@
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { JuicyButton } from '../../lib/ui/JuicyButton';
 import { usePortal } from '../../context/PortalContext';
-import { countUnread } from '../../utils/articleFilters';
 import { portalCompanyProfile } from '../../data/portalCompanyProfile';
 
 export function AppLayout() {
-  const { articles, persisted, resetDemoData } = usePortal();
+  const { resetDemoData } = usePortal();
   const location = useLocation();
-  const unread = countUnread(articles, persisted);
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
@@ -40,25 +37,17 @@ export function AppLayout() {
               </div>
             </motion.div>
             <nav className="flex flex-wrap items-center gap-2">
-              <motion.span
-                animate={{ scale: [1, 1.06, 1] }}
-                transition={{ duration: 1.4, repeat: Infinity }}
-                className="juicy-unread-orbit rounded-full px-3 py-1 text-xs font-bold text-white"
-                data-testid="unread-count-badge"
-              >
-                未読 {unread} 件
-              </motion.span>
               <Link
                 to="/"
                 data-testid="nav-list"
                 className="inline-block rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 shadow-sm transition-colors hover:border-violet-400 hover:bg-violet-50"
               >
-                お知らせ一覧
+                トップ
               </Link>
-              <JuicyButton
-                variant="secondary"
-                className="px-3 py-1.5 text-sm"
+              <button
+                type="button"
                 data-testid="reset-demo"
+                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 shadow-sm hover:bg-slate-50"
                 onClick={() => {
                   if (window.confirm('サンプルデータを初期状態に戻します。よろしいですか？')) {
                     resetDemoData();
@@ -67,7 +56,7 @@ export function AppLayout() {
                 }}
               >
                 デモデータを初期化
-              </JuicyButton>
+              </button>
             </nav>
           </div>
         </div>

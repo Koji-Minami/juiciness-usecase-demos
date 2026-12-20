@@ -38,19 +38,27 @@ const page = await browser.newPage({ colorScheme: 'dark' });
 await page.goto(`http://127.0.0.1:${PORT}/`);
 await page.evaluate(() => localStorage.removeItem('toyoseiki-portal-demo-max'));
 await page.reload();
-await page.waitForSelector('[data-testid="article-list"]');
+await page.waitForSelector('[data-testid="hero-carousel"]');
+await sleep(1200);
 
 await page.screenshot({
-  path: '/opt/cursor/artifacts/portal-max-juiciness-list-urgent-position.png',
+  path: '/opt/cursor/artifacts/portal-max-home-full.png',
   fullPage: true,
 });
 
-await page.getByTestId('article-link-pa-2026-021').click();
-await page.waitForSelector('[data-testid="article-detail"]');
+await page.getByTestId('carousel-dot-0').click();
+await sleep(400);
+await page.screenshot({
+  path: '/opt/cursor/artifacts/portal-max-carousel-slide-0.png',
+  fullPage: false,
+});
+
+await page.getByTestId('carousel-next').click();
+await page.getByTestId('carousel-next').click();
 await sleep(500);
 await page.screenshot({
-  path: '/opt/cursor/artifacts/portal-max-juiciness-detail-urgent-system-outage.png',
-  fullPage: true,
+  path: '/opt/cursor/artifacts/portal-max-carousel-slide-advanced.png',
+  fullPage: false,
 });
 
 await browser.close();

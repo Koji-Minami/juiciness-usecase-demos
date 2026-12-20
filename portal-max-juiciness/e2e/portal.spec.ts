@@ -1,65 +1,85 @@
 import { expect, test } from '@playwright/test';
 
 const URGENT_ID = 'pa-2026-021';
+const HR_LAST_WEEK_ID = 'pa-2026-014';
+const YEAR_END_TAX_ID = 'pa-2026-011';
+const HEALTH_CHECK_ID = 'pa-2026-008';
 
 test.describe('社内ポータル Max Juiciness', () => {
   test.beforeEach(async ({ page }) => {
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        throw new Error(`Console error: ${msg.text()}`);
+      }
+    });
     await page.goto('/');
     await page.evaluate(() => localStorage.removeItem('toyoseiki-portal-demo-max'));
     await page.reload();
   });
 
-  test('一覧表示・カテゴリフィルタ', async ({ page }) => {
-    const errors: string[] = [];
-    page.on('console', (msg) => {
-      if (msg.type() === 'error') errors.push(msg.text());
-    });
+  test('トップ：カルーセル・ショートカット・ニュース一覧', async ({ page }) => {
+    await expect(page.getByTestId('article-list-page')).toBeVisible();
+    await expect(page.getByTestId('hero-carousel')).toBeVisible();
+    expect(await page.locator(`[data-testid="carousel-slide-link-${URGENT_ID}"]`).count()).toBe(0);
 
-    await expect(page.getByTestId('article-list').locator('li')).toHaveCount(20);
-    await expect(page.getByTestId('unread-count-badge')).toContainText('未読');
+    await page.getByTestId('carousel-dot-0').click();
+    await expect(page.getByTestId('carousel-slide-link-pa-2026-018')).toBeVisible();
+    await page.getByTestId('carousel-dot-1').click();
+    await expect(page.getByTestId('carousel-slide-link-pa-2026-020')).toBeVisible();
 
-    await page.getByTestId('category-人事').click();
-    await expect(page.getByTestId('result-count')).toContainText('件表示');
-    const count = await page.getByTestId('article-list').locator('li').count();
-    expect(count).toBeGreaterThan(0);
-    expect(count).toBeLessThan(20);
+    await page.getByTestId('shortcut-attendance').click({ force: true });
+    await expect(page.getByTestId('demo-not-implemented-modal')).toBeVisible();
+    await expect(page.getByTestId('demo-not-implemented-message')).toContainText('デモ');
+    await page.getByTestId('demo-modal-close').click({ force: true });
+    expect(await page.getByTestId('demo-not-implemented-modal').count()).toBe(0);
 
-    await page.getByTestId('category-all').click();
-    await expect(page.getByTestId('article-list').locator('li')).toHaveCount(20);
-
-    expect(errors).toEqual([]);
+    await expect(page.getByRole('heading', { name: 'お知らせ一覧', exact: true })).toBeVisible();
+    await expect(page.getByTestId('news-list-section').getByTestId('article-list').locator('li')).toHaveCount(20);
+    await expect(page.getByTestId('list-unread-count')).toContainText('未読');
   });
 
-  test('キーワード検索シナリオ3件', async ({ page }) => {
-    const searches = ['先週の人事連絡', '年末調整', '健康診断'];
-    for (const q of searches) {
-      await page.getByTestId('search-input').fill(q);
-      await page.getByTestId('search-submit').click();
-      await expect(page.getByTestId('article-list').locator('li')).toHaveCount(1);
-      await expect(page.getByTestId('result-count')).toContainText('1 件表示');
-    }
+  test('ニュース：カテゴリ・検索3種', async ({ page }) => {
+    await page.getByTestId('filter-category').selectOption('人事');
+    await expect(page.getByTestId('result-count')).toHaveText('4 件を表示');
+    await page.getByTestId('filter-category').selectOption('すべて');
+
+    await page.getByTestId('filter-keyword').fill('先週の人事連絡');
+    await expect(page.getByTestId(`article-link-${HR_LAST_WEEK_ID}`)).toBeVisible();
+    await expect(page.getByTestId('result-count')).toHaveText('1 件を表示');
+    await page.getByTestId('filter-keyword').fill('');
+
+    await page.getByTestId('filter-keyword').fill('年末調整');
+    await expect(page.getByTestId(`article-link-${YEAR_END_TAX_ID}`)).toBeVisible();
+    await page.getByTestId('filter-keyword').fill('');
+
+    await page.getByTestId('filter-keyword').fill('健康診断');
+    await expect(page.getByTestId(`article-link-${HEALTH_CHECK_ID}`)).toBeVisible();
+    await page.getByTestId('filter-keyword').fill('');
   });
 
-  test('記事詳細・既読永続化', async ({ page }) => {
-    const errors: string[] = [];
-    page.on('console', (msg) => {
-      if (msg.type() === 'error') errors.push(msg.text());
-    });
+  test('詳細・既読永続化・デモ初期化', async ({ page }) => {
+    await expect(page.getByTestId(`article-row-${URGENT_ID}`)).toHaveAttribute('data-read', 'false');
+    await expect(page.getByTestId(`unread-dot-${URGENT_ID}`)).toBeVisible();
 
-    await expect(page.getByTestId(`unread-marker-${URGENT_ID}`)).toBeVisible();
     await page.getByTestId(`article-link-${URGENT_ID}`).click();
-    await expect(page.getByTestId('article-detail')).toBeVisible();
+    await expect(page.getByTestId('article-detail-page')).toBeVisible();
+    await expect(page.getByTestId('read-label')).toBeVisible();
     await expect(page.getByTestId('article-title')).toContainText('基幹業務システム停止');
-    await expect(page.getByTestId('article-body')).toContainText('ストレージ障害');
+
+    await page.getByTestId('back-to-list').click();
+    await expect(page.getByTestId(`article-row-${URGENT_ID}`)).toHaveAttribute('data-read', 'true');
+    await expect(page.getByTestId(`unread-dot-${URGENT_ID}`)).toHaveCount(0);
 
     await page.reload();
-    await page.getByTestId('nav-list').click();
-    await expect(page.getByTestId(`unread-marker-${URGENT_ID}`)).toHaveCount(0);
+    await expect(page.getByTestId(`article-row-${URGENT_ID}`)).toHaveAttribute('data-read', 'true');
 
-    const raw = await page.evaluate(() => localStorage.getItem('toyoseiki-portal-demo-max'));
-    expect(raw).toContain(URGENT_ID);
-    expect(JSON.parse(raw!).readById[URGENT_ID]).toBe(true);
-
-    expect(errors).toEqual([]);
+    await Promise.all([
+      page.waitForEvent('dialog').then((d) => d.accept()),
+      page.getByTestId('reset-demo').click(),
+    ]);
+    await page.waitForURL('/');
+    await expect(page.getByTestId(`article-row-${URGENT_ID}`)).toHaveAttribute('data-read', 'false', {
+      timeout: 10_000,
+    });
   });
 });

@@ -1,8 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { JuicyImportanceBadge } from '../components/articles/JuicyImportanceBadge';
-import { JuicyButton } from '../lib/ui/JuicyButton';
 import { JuicyPanel } from '../lib/ui/JuicyCard';
 import { AnimatedCounter } from '../lib/ui/AnimatedCounter';
 import { usePortal } from '../context/PortalContext';
@@ -19,11 +18,12 @@ export function ArticleDetailPage() {
   const { getArticle, articles, openArticle, persisted } = usePortal();
   const article = articleId ? getArticle(articleId) : undefined;
   const index = article ? articles.findIndex((a) => a.id === article.id) : 0;
-  const wasUnread = article ? !isArticleRead(persisted, article) : false;
+  const [markedRead, setMarkedRead] = useState(false);
 
   useEffect(() => {
     if (!articleId || !article) return;
     openArticle(articleId);
+    setMarkedRead(true);
     burstPortalSparkle();
   }, [articleId, article, openArticle]);
 
@@ -41,11 +41,15 @@ export function ArticleDetailPage() {
   const decor = decorativeLabelForArticle(article.id, index);
   const grad = gradientClassForIndex(index);
 
+  const read = article ? isArticleRead(persisted, article) || markedRead : false;
+
   return (
-    <article className="space-y-5" data-testid="article-detail">
-      <JuicyButton variant="ghost" className="px-2 py-1 text-sm" data-testid="back-to-list">
-        <Link to="/">← 一覧に戻る</Link>
-      </JuicyButton>
+    <article className="space-y-5" data-testid="article-detail-page" data-article-id={article.id}>
+      <nav className="text-sm">
+        <Link to="/" className="text-blue-700 hover:underline" data-testid="back-to-list">
+          ← お知らせ一覧
+        </Link>
+      </nav>
 
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -68,9 +72,9 @@ export function ArticleDetailPage() {
           >
             {article.category}
           </motion.span>
-          {wasUnread && (
-            <span className="juicy-unread-dot rounded-full px-2 py-0.5 text-xs font-bold text-white">
-              未読から既読になりました
+          {read && (
+            <span className="juicy-unread-dot rounded-full px-2 py-0.5 text-xs font-bold text-white" data-testid="read-label">
+              既読
             </span>
           )}
         </div>

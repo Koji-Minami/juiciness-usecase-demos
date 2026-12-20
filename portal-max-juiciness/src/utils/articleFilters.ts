@@ -1,6 +1,8 @@
 import type { PortalArticle, PortalArticleCategory } from '../types/portalArticle';
 import { isArticleRead, type PortalPersistedState } from './storage';
 
+export const ALL_CATEGORIES_LABEL = 'すべて' as const;
+
 export const PORTAL_CATEGORIES: PortalArticleCategory[] = [
   '全社連絡',
   '人事',
@@ -14,14 +16,14 @@ export function filterArticles(
   articles: PortalArticle[],
   persisted: PortalPersistedState,
   options: {
-    category: PortalArticleCategory | 'すべて';
+    category: PortalArticleCategory | typeof ALL_CATEGORIES_LABEL;
     keyword: string;
     unreadOnly: boolean;
   },
 ): PortalArticle[] {
   const kw = options.keyword.trim().toLowerCase();
   return articles.filter((article) => {
-    if (options.category !== 'すべて' && article.category !== options.category) return false;
+    if (options.category !== ALL_CATEGORIES_LABEL && article.category !== options.category) return false;
     if (options.unreadOnly && isArticleRead(persisted, article)) return false;
     if (kw) {
       const hay = `${article.title}\n${article.body}`.toLowerCase();
