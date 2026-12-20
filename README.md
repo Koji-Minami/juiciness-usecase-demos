@@ -29,6 +29,16 @@ UI **Juiciness**（操作感・リッチさ）を **通常版 / Max / Appropriat
 | [`parts-order-max-juiciness/`](./parts-order-max-juiciness/) | Max Juiciness | 実装済み（baseline から派生） |
 | `parts-order-appropriate-juiciness/` | Appropriate Juiciness | **未作成**（baseline から派生） |
 
+### 社内ポータル（`portal-*`）
+
+| ディレクトリ | 版 | 状態 |
+|-------------|-----|------|
+| [`portal-baseline/`](./portal-baseline/) | 通常版 | 実装済み |
+| `portal-max-juiciness/` | Max Juiciness | **別ブランチで実装中** |
+| `portal-appropriate-juiciness/` | Appropriate Juiciness | **未作成** |
+
+共通データ: [`portal-shared/`](./portal-shared/)
+
 ## 開発の始め方
 
 ```bash
@@ -37,7 +47,7 @@ npm install
 npm run dev
 ```
 
-複数版を同時に動かすときは、ルール文書の推奨ポート（5173 / 5174 / 5175）を使います。
+複数版を同時に動かすときは、ルール文書の推奨ポート（部品発注: 5173〜5175、ポータル baseline: 5176）を使います。
 
 ## リポジトリの目的（実験）
 

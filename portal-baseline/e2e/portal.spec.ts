@@ -1,0 +1,61 @@
+import { expect, test } from '@playwright/test';
+
+const URGENT_ID = 'pa-2026-021';
+const HR_LAST_WEEK_ID = 'pa-2026-014';
+const YEAR_END_TAX_ID = 'pa-2026-011';
+const HEALTH_CHECK_ID = 'pa-2026-008';
+
+test.describe('社内ポータル（通常版）', () => {
+  test.beforeEach(async ({ page }) => {
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        throw new Error(`Console error: ${msg.text()}`);
+      }
+    });
+  });
+
+  test('一覧・カテゴリフィルタ・検索3種・詳細と既読の永続化', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await expect(page.getByTestId('article-list-page')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'お知らせ一覧' })).toBeVisible();
+
+    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(bg).toMatch(/rgb\(248, 250, 252\)|rgb\(255, 255, 255\)/);
+
+    await expect(page.getByTestId('urgent-banner')).toBeVisible();
+    await expect(page.getByTestId(`article-row-${URGENT_ID}`)).toBeVisible();
+
+    await expect(page.getByTestId('article-list').locator('li')).toHaveCount(20);
+
+    await page.getByTestId('filter-category').selectOption('人事');
+    await expect(page.getByTestId('result-count')).toHaveText('4 件を表示');
+    await page.getByTestId('filter-category').selectOption('すべて');
+
+    await page.getByTestId('filter-keyword').fill('先週の人事連絡');
+    await expect(page.getByTestId(`article-link-${HR_LAST_WEEK_ID}`)).toBeVisible();
+    await expect(page.getByTestId('result-count')).toHaveText('1 件を表示');
+    await page.getByTestId('filter-keyword').fill('');
+
+    await page.getByTestId('filter-keyword').fill('年末調整');
+    await expect(page.getByTestId(`article-link-${YEAR_END_TAX_ID}`)).toBeVisible();
+    await page.getByTestId('filter-keyword').fill('');
+
+    await page.getByTestId('filter-keyword').fill('健康診断');
+    await expect(page.getByTestId(`article-link-${HEALTH_CHECK_ID}`)).toBeVisible();
+    await page.getByTestId('filter-keyword').fill('');
+
+    await expect(page.getByTestId(`article-row-${HEALTH_CHECK_ID}`)).toHaveAttribute('data-read', 'false');
+    await page.getByTestId(`article-link-${HEALTH_CHECK_ID}`).click();
+    await expect(page.getByTestId('article-detail-page')).toBeVisible();
+    await expect(page.getByTestId('read-label')).toBeVisible();
+
+    await page.getByTestId('back-to-list').click();
+    await expect(page.getByTestId(`article-row-${HEALTH_CHECK_ID}`)).toHaveAttribute('data-read', 'true');
+    await expect(page.getByTestId(`unread-dot-${HEALTH_CHECK_ID}`)).toHaveCount(0);
+
+    await page.reload();
+    await expect(page.getByTestId(`article-row-${HEALTH_CHECK_ID}`)).toHaveAttribute('data-read', 'true');
+  });
+});
