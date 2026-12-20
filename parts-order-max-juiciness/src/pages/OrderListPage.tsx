@@ -2,7 +2,12 @@ import { motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatedYen } from '../lib/ui/AnimatedYen';
+import { JuicyButton, juicyHover, juicyTap } from '../lib/ui/JuicyButton';
 import { JuicyCard } from '../lib/ui/JuicyCard';
+import { burstMinorCelebration } from '../lib/ui/confetti';
+import { useJuicinessLab } from '../lib/ui/lab/juicinessLabContext';
+import { WAIT_MS } from '../lib/ui/lab/types';
+import { specimenAttr } from '../lib/ui/Specimen';
 import { interceptPlainClick, rowFromEventTarget, useSelectThenNavigate } from '../lib/ui/selectThenNavigate';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { useOrders } from '../context/OrderContext';
@@ -18,6 +23,7 @@ export function OrderListPage() {
   const [filter, setFilter] = useState<FilterKey>('すべて');
   const [query, setQuery] = useState('');
   const { selectedId, go } = useSelectThenNavigate();
+  const lab = useJuicinessLab();
 
   const counts = useMemo(() => {
     const map: Record<FilterKey, number> = {
@@ -62,14 +68,21 @@ export function OrderListPage() {
             <motion.button
               key={tab.key}
               type="button"
-              whileHover={active ? { scale: 1.1 } : { y: -7, scale: 1.1, rotate: -2 }}
-              whileTap={{ scale: 0.92 }}
-              onClick={() => setFilter(tab.key)}
-              className={`rounded-t-lg border px-3 py-2 text-sm transition-shadow ${
+              whileHover={juicyHover}
+              whileTap={juicyTap}
+              onClick={() => {
+                setFilter(tab.key);
+                burstMinorCelebration();
+                lab.showToast('info', `フィルタ「${tab.label}」を適用しました`);
+              }}
+              className={`juicy-layout-shift rounded-t-lg border px-3 py-2 text-sm transition-shadow ${
                 active
                   ? 'juicy-filter-tab-active border-blue-500 bg-gradient-to-b from-blue-600 to-violet-600 font-bold text-white shadow-lg shadow-blue-500/40'
                   : 'border-transparent bg-slate-100 text-slate-600 hover:border-violet-300 hover:bg-violet-50 hover:text-violet-900 hover:shadow-md'
               }`}
+              {...(active
+                ? specimenAttr('注意の競合', 'フィルタタブの跳ね', '選択中フィルタが常時跳ねて注意を奪う')
+                : {})}
             >
               {tab.label}
               <span
@@ -95,6 +108,18 @@ export function OrderListPage() {
             className="w-full rounded border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400"
           />
         </label>
+        <JuicyButton
+          variant="primary"
+          data-testid="order-search-run"
+          {...specimenAttr('待ち時間', '検索の演出ローディング', '結果表示の前に800ms待たせる')}
+          onClick={() => {
+            void lab.theatricalWait(WAIT_MS.action).then(() => {
+              lab.showToast('success', '検索が完了しました');
+            });
+          }}
+        >
+          検索実行
+        </JuicyButton>
         <ListSummaryBar count={filtered.length} total={summaryTotal} />
       </JuicyCard>
 
@@ -125,7 +150,7 @@ function ListSummaryBar({ count, total }: { count: number; total: number }) {
       <p className="mt-1 text-slate-600">
         税込合計金額:{' '}
         <span className="font-bold text-blue-900">
-          <AnimatedYen value={total} />
+          <AnimatedYen value={total} annotate />
         </span>
       </p>
     </motion.div>
@@ -142,7 +167,10 @@ function OrderListTable({
   onSelect: (to: string, id: string, row: HTMLElement) => void;
 }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-md ring-1 ring-slate-900/5">
+    <div
+      className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-md ring-1 ring-slate-900/5"
+      {...specimenAttr('待ち時間', '行フライト', '遷移前に340ms待たせ、ロックは860ms続く')}
+    >
       <table className="min-w-full divide-y divide-slate-200 text-sm" data-testid="order-list-table">
         <thead className="bg-slate-100 text-left text-xs font-semibold text-slate-700">
           <tr>
@@ -164,7 +192,7 @@ function OrderListTable({
               </td>
             </tr>
           )}
-          {filtered.map((order) => {
+          {filtered.map((order, index) => {
             const { totalInclTax } = calculateTotals(order.lineItems);
             const mainPart = order.lineItems[0]?.name ?? '—';
             const selected = selectedId === order.id;
@@ -173,21 +201,22 @@ function OrderListTable({
               <motion.tr
                 key={order.id}
                 layout={!selected}
-                initial={{ opacity: 0, y: 6 }}
+                initial={{ opacity: 0, y: 18 }}
                 animate={selected ? { opacity: 0, y: 0 } : { opacity: 1, y: 0 }}
                 whileHover={
                   selected
                     ? undefined
                     : {
-                        scale: 1.02,
-                        y: -3,
                         backgroundColor: 'rgb(219 234 254)',
                         boxShadow: '0 14px 28px rgb(59 130 246 / 0.28), inset 0 0 0 2px rgb(96 165 250)',
                       }
                 }
-                transition={{ type: 'spring', stiffness: 420, damping: 22 }}
-                className={`cursor-pointer ${selected ? 'opacity-0' : ''}`}
+                transition={{ delay: index * 0.12, type: 'spring', stiffness: 420, damping: 22 }}
+                className={`juicy-row-shift cursor-pointer ${selected ? 'opacity-0' : ''}`}
                 onClick={(event) => openDetail(event.currentTarget)}
+                {...(index === 0
+                  ? specimenAttr('レイアウトの不安定さ', '行スタッガーとホバー拡大', '読み込みとホバーでクリック位置がずれる')
+                  : {})}
               >
                 <td className="px-3 py-2 whitespace-nowrap">
                   <Link
@@ -205,7 +234,7 @@ function OrderListTable({
                   </Link>
                 </td>
                 <td className="px-3 py-2">
-                  <StatusBadge status={order.status} />
+                  <StatusBadge status={order.status} annotate={index === 0} />
                 </td>
                 <td className="max-w-xs px-3 py-2">
                   <p className="line-clamp-1 font-medium text-slate-900">{order.title}</p>

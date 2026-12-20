@@ -3,6 +3,10 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { useOrders } from '../context/OrderContext';
+import { JuicyButton } from '../lib/ui/JuicyButton';
+import { useJuicinessLab } from '../lib/ui/lab/juicinessLabContext';
+import { WAIT_MS } from '../lib/ui/lab/types';
+import { specimenAttr } from '../lib/ui/Specimen';
 import { interceptPlainClick, rowFromEventTarget, useSelectThenNavigate } from '../lib/ui/selectThenNavigate';
 import { calculateTotals, formatDate, formatYen } from '../utils/totals';
 
@@ -10,6 +14,7 @@ export function InspectionListPage() {
   const { orders } = useOrders();
   const [query, setQuery] = useState('');
   const { selectedId, go } = useSelectThenNavigate();
+  const lab = useJuicinessLab();
 
   const pending = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -50,6 +55,14 @@ export function InspectionListPage() {
             className="w-full rounded border border-slate-300 px-3 py-2 text-sm text-slate-900"
           />
         </label>
+        <JuicyButton
+          variant="primary"
+          onClick={() => {
+            void lab.theatricalWait(WAIT_MS.action).then(() => lab.showToast('success', '検索が完了しました'));
+          }}
+        >
+          検索実行
+        </JuicyButton>
         <div className="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm">
           <p className="text-slate-600">
             検収待ち: <span className="font-semibold tabular-nums text-slate-900">{pending.length}</span> 件
@@ -82,29 +95,33 @@ export function InspectionListPage() {
                 </td>
               </tr>
             )}
-            {pending.map((order) => {
+            {pending.map((order, index) => {
               const { totalInclTax: lineTotal } = calculateTotals(order.lineItems);
               const selected = selectedId === order.id;
               const openDetail = (row: HTMLElement) => go(`/inspection/${order.id}`, order.id, row);
               return (
                 <motion.tr
                   key={order.id}
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={selected ? { opacity: 0, y: 0 } : { opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.12 }}
                   whileHover={
                     selected
                       ? undefined
                       : {
-                          scale: 1.02,
-                          y: -3,
                           backgroundColor: 'rgb(224 242 254)',
                           boxShadow: '0 14px 28px rgb(14 165 233 / 0.28), inset 0 0 0 2px rgb(56 189 248)',
                         }
                   }
-                  className={`cursor-pointer ${selected ? 'opacity-0' : ''}`}
+                  className={`juicy-row-shift cursor-pointer ${selected ? 'opacity-0' : ''}`}
                   onClick={(event) => openDetail(event.currentTarget)}
+                  {...(index === 0
+                    ? specimenAttr('レイアウトの不安定さ', '検収行のスタッガー', '行が順に現れてクリック位置が動く')
+                    : {})}
                 >
                   <td className="px-3 py-2 font-medium text-slate-900">{order.applicationNumber}</td>
                   <td className="px-3 py-2">
-                    <StatusBadge status={order.status} />
+                    <StatusBadge status={order.status} annotate={index === 0} />
                   </td>
                   <td className="max-w-xs px-3 py-2">
                     <p className="line-clamp-2 font-medium text-slate-900">{order.title}</p>

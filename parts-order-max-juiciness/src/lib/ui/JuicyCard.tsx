@@ -20,7 +20,7 @@ export function JuicyCard({
           ? { y: -8, scale: 1.02, rotate: -0.4, boxShadow: '0 18px 36px rgb(59 130 246 / 0.22)' }
           : undefined
       }
-      className={`rounded-xl border border-slate-200/90 bg-white shadow-sm ring-1 ring-slate-900/5 ${className}`}
+      className={`juicy-layout-shift rounded-xl border border-slate-200/90 bg-white shadow-sm ring-1 ring-slate-900/5 ${className}`}
     >
       {children}
     </motion.div>

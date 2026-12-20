@@ -1,8 +1,12 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatedYen } from '../lib/ui/AnimatedYen';
+import { burstMinorCelebration } from '../lib/ui/confetti';
 import { JuicyButton } from '../lib/ui/JuicyButton';
-import { requiredShakeClass } from '../lib/ui/selectThenNavigate';
+import { useJuicinessLab } from '../lib/ui/lab/juicinessLabContext';
+import { WAIT_MS } from '../lib/ui/lab/types';
+import { specimenAttr } from '../lib/ui/Specimen';
+import { ambiguousAlertClass, requiredShakeClass } from '../lib/ui/selectThenNavigate';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { WizardProgress } from '../components/wizard/WizardProgress';
 import { ApprovalTimeline } from '../components/orders/ApprovalTimeline';
@@ -75,12 +79,14 @@ export function WizardPage() {
   const navigate = useNavigate();
   const { orderId } = useParams<{ orderId?: string }>();
   const { orders, getOrder, upsertOrder } = useOrders();
+  const lab = useJuicinessLab();
   const editingOrder = orderId ? getOrder(orderId) : undefined;
   const isEdit = Boolean(editingOrder);
 
   const [step, setStep] = useState(1);
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState<OrderDraft>(() => (editingOrder ? orderToDraft(editingOrder) : emptyDraft()));
+  const [transitioning, setTransitioning] = useState(false);
   const initializedRoute = useRef(false);
 
   const totals = useMemo(() => draftTotals(draft), [draft]);
@@ -93,6 +99,7 @@ export function WizardPage() {
   }, [step, draft.approvalSteps.length, totals.totalInclTax]);
 
   const goNext = () => {
+    if (transitioning) return;
     setError(null);
     if (step === 1) {
       const err = validateStep1(draft);
@@ -110,10 +117,17 @@ export function WizardPage() {
       const err = validateStep4(draft.approvalSteps);
       if (err) return setError(err);
     }
+    setTransitioning(true);
+    lab.addWait(WAIT_MS.wizard);
+    burstMinorCelebration();
     setStep((s) => Math.min(5, s + 1));
+    window.setTimeout(() => {
+      setTransitioning(false);
+    }, WAIT_MS.wizard);
   };
 
   const saveOrder = (asDraft: boolean) => {
+    if (transitioning) return;
     setError(null);
     if (!asDraft) {
       const submitErrors = [
@@ -171,8 +185,17 @@ export function WizardPage() {
       updatedAt: now,
     };
 
-    upsertOrder(saved);
-    navigate(`/orders/${saved.id}`, asDraft ? undefined : { state: { justSubmitted: true } });
+    void lab.theatricalWait(WAIT_MS.action).then(async () => {
+      upsertOrder(saved);
+      if (asDraft) {
+        burstMinorCelebration();
+        await lab.showBlessing('保存しました！🎉', '下書きを保存しました。閉じるまで次の操作はできません。');
+        navigate(`/orders/${saved.id}`);
+        return;
+      }
+      lab.recordSubmit();
+      navigate(`/orders/${saved.id}`, { state: { justSubmitted: true } });
+    });
   };
 
   return (
@@ -192,28 +215,42 @@ export function WizardPage() {
       <WizardProgress current={step} />
 
       {error && (
-        <div className="rounded border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-900" role="alert">
+        <div
+          className={ambiguousAlertClass()}
+          role="alert"
+          {...specimenAttr('意味の曖昧化', 'エラーも同じ赤shake', '未入力・エラー・警告を同じ赤と震えで表現する')}
+        >
           {error}
         </div>
       )}
 
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={step}
-          initial={{ opacity: 0, x: 36, scale: 0.98 }}
-          animate={{ opacity: 1, x: 0, scale: 1 }}
-          exit={{ opacity: 0, x: -28, scale: 0.98 }}
-          transition={{ type: 'spring', stiffness: 280, damping: 28 }}
-        >
-          {step === 1 && <Step1 draft={draft} setDraft={setDraft} />}
-          {step === 2 && <Step2 draft={draft} setDraft={setDraft} subtotalExTax={totals.subtotalExTax} />}
-          {step === 3 && <Step3 draft={draft} setDraft={setDraft} subtotalExTax={totals.subtotalExTax} />}
-          {step === 4 && <Step4 draft={draft} setDraft={setDraft} totalInclTax={totals.totalInclTax} />}
-          {step === 5 && <Step5 draft={draft} setStep={setStep} totals={totals} />}
-        </motion.div>
-      </AnimatePresence>
+      <fieldset disabled={transitioning} className="min-w-0 border-0 p-0">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={step}
+            initial={{ opacity: 0, x: 36 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -28 }}
+            transition={{ duration: 0.4, ease: 'easeInOut' }}
+            {...specimenAttr('待ち時間', 'ウィザード遷移ロック', '次へ操作のあと400msスライドし、その間は入力できない')}
+          >
+            {step === 1 && <Step1 draft={draft} setDraft={setDraft} />}
+            {step === 2 && <Step2 draft={draft} setDraft={setDraft} subtotalExTax={totals.subtotalExTax} />}
+            {step === 3 && <Step3 draft={draft} setDraft={setDraft} subtotalExTax={totals.subtotalExTax} />}
+            {step === 4 && <Step4 draft={draft} setDraft={setDraft} totalInclTax={totals.totalInclTax} />}
+            {step === 5 && <Step5 draft={draft} setStep={setStep} totals={totals} />}
+          </motion.div>
+        </AnimatePresence>
+      </fieldset>
 
-      <WizardNav step={step} setStep={setStep} setError={setError} saveOrder={saveOrder} onNext={goNext} />
+      <WizardNav
+        step={step}
+        setStep={setStep}
+        setError={setError}
+        saveOrder={saveOrder}
+        onNext={goNext}
+        transitioning={transitioning}
+      />
     </div>
   );
 }
@@ -224,12 +261,14 @@ function WizardNav({
   setError,
   saveOrder,
   onNext,
+  transitioning,
 }: {
   step: number;
   setStep: (n: number | ((s: number) => number)) => void;
   setError: (e: string | null) => void;
   saveOrder: (asDraft: boolean) => void;
   onNext: () => void;
+  transitioning: boolean;
 }) {
   return (
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
@@ -257,7 +296,7 @@ function WizardNav({
             下書き保存
           </JuicyButton>
           {step < 5 ? (
-            <JuicyButton variant="primary" data-testid="wizard-next" onClick={onNext}>
+            <JuicyButton variant="primary" data-testid="wizard-next" onClick={onNext} disabled={transitioning}>
               次へ
             </JuicyButton>
           ) : (
@@ -504,9 +543,14 @@ function Step2({
                   </td>
                   <td className="p-1 tabular-nums text-right">{formatYen(line.quantity * line.unitPrice)}</td>
                   <td className="p-1">
-                    <button type="button" className="text-xs text-rose-700 underline" onClick={() => setDraft({ ...draft, lineItems: draft.lineItems.filter((l) => l.id !== line.id) })} disabled={draft.lineItems.length <= 1}>
+                    <JuicyButton
+                      variant="danger"
+                      className="px-2 py-1 text-xs"
+                      disabled={draft.lineItems.length <= 1}
+                      onClick={() => setDraft({ ...draft, lineItems: draft.lineItems.filter((l) => l.id !== line.id) })}
+                    >
                       削除
-                    </button>
+                    </JuicyButton>
                   </td>
                 </motion.tr>
               ))}
@@ -534,7 +578,7 @@ function Step2({
           </strong>
         </p>
         {subtotalExTax >= 500_000 && (
-          <p className="mt-2 text-amber-900" data-testid="high-amount-note">
+          <p className={`mt-2 ${ambiguousAlertClass()}`} data-testid="high-amount-note">
             税抜50万円以上のため、次ステップで相見積書の添付が必要です。
           </p>
         )}
@@ -605,15 +649,15 @@ function Step3({ draft, setDraft, subtotalExTax }: { draft: OrderDraft; setDraft
       </motion.div>
 
       <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" data-testid="attach-sample-quote" className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs hover:bg-slate-50" onClick={() => addSample('quote')}>
+        <JuicyButton variant="secondary" className="px-3 py-1.5 text-xs" data-testid="attach-sample-quote" onClick={() => addSample('quote')}>
           サンプル見積書PDFを添付
-        </button>
-        <button type="button" data-testid="attach-sample-competitive" className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs hover:bg-slate-50" onClick={() => addSample('competitive')}>
+        </JuicyButton>
+        <JuicyButton variant="secondary" className="px-3 py-1.5 text-xs" data-testid="attach-sample-competitive" onClick={() => addSample('competitive')}>
           サンプル相見積書PDFを添付
-        </button>
-        <button type="button" className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs hover:bg-slate-50" onClick={() => addSample('drawing')}>
+        </JuicyButton>
+        <JuicyButton variant="secondary" className="px-3 py-1.5 text-xs" onClick={() => addSample('drawing')}>
           サンプル図面PDFを添付
-        </button>
+        </JuicyButton>
       </div>
 
       {draft.attachments.length > 0 && (
@@ -764,6 +808,7 @@ function Step4({ draft, setDraft, totalInclTax }: { draft: OrderDraft; setDraft:
                     ? [...draft.ccEmployeeIds, emp.id]
                     : draft.ccEmployeeIds.filter((id) => id !== emp.id);
                   setDraft({ ...draft, ccEmployeeIds: ids });
+                  if (e.target.checked) burstMinorCelebration();
                 }}
               />
               {emp.name}（{emp.department}）

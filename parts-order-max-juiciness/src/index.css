@@ -254,18 +254,138 @@ body {
   background: linear-gradient(90deg, rgb(219 234 254), rgb(237 233 254), rgb(252 231 243)) !important;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .juicy-header-band,
-  .juicy-approval-active,
-  .juicy-timeline-pending,
-  .juicy-tab-selected,
-  .juicy-tab-selected::before,
-  .juicy-tab-selected::after,
-  .juicy-filter-tab-active,
-  .juicy-required-shake,
-  .juicy-status-hero,
-  .juicy-status-hero-ring,
-  .juicy-row-selected {
-    animation: none;
+@keyframes juicy-logo-wobble {
+  0%,
+  100% {
+    transform: rotate(-4deg) scale(1);
   }
+  50% {
+    transform: rotate(6deg) scale(1.06);
+  }
+}
+
+@keyframes juicy-badge-bounce {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-7px) scale(1.18);
+  }
+}
+
+@keyframes juicy-marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes juicy-rainbow-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 220% 50%;
+  }
+}
+
+@keyframes juicy-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes juicy-spark-fade {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -140%) scale(0.4);
+  }
+}
+
+@keyframes juicy-live-dot {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.45);
+    opacity: 0.45;
+  }
+}
+
+.juicy-logo-wobble {
+  display: inline-block;
+  animation: juicy-logo-wobble 2.4s ease-in-out infinite;
+}
+
+.juicy-badge-bounce {
+  display: inline-flex;
+  animation: juicy-badge-bounce 0.85s ease-in-out infinite;
+}
+
+.juicy-marquee {
+  display: inline-block;
+  padding-left: 100%;
+  animation: juicy-marquee-scroll 14s linear infinite;
+}
+
+.juicy-status-rainbow {
+  background-image: linear-gradient(90deg, #f472b6, #f59e0b, #34d399, #60a5fa, #a78bfa, #f472b6) !important;
+  background-size: 240% 100%;
+  animation: juicy-rainbow-shift 2.2s linear infinite;
+  color: #1e1b4b !important;
+  border-color: transparent !important;
+}
+
+.juicy-spinner {
+  animation: juicy-spin 0.7s linear infinite;
+}
+
+.juicy-cursor-spark {
+  animation: juicy-spark-fade 0.7s ease-out forwards;
+}
+
+.juicy-live-dot {
+  animation: juicy-live-dot 1s ease-in-out infinite;
+}
+
+.juicy-layout-shift {
+  transition:
+    padding 0.16s ease,
+    margin 0.16s ease,
+    font-size 0.16s ease;
+}
+
+.juicy-layout-shift:hover {
+  padding-top: 0.85rem;
+  padding-bottom: 0.85rem;
+  padding-left: 1.15rem;
+  padding-right: 1.15rem;
+  margin: 0.2rem;
+  font-size: 1.05em;
+}
+
+.juicy-row-shift:hover td {
+  padding-top: 0.9rem;
+  padding-bottom: 0.9rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

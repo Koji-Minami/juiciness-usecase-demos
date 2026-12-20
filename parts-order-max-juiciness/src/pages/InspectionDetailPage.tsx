@@ -1,8 +1,12 @@
 import { motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { burstCelebration } from '../lib/ui/confetti';
+import { burstCelebration, burstMinorCelebration } from '../lib/ui/confetti';
 import { JuicyButton } from '../lib/ui/JuicyButton';
+import { useJuicinessLab } from '../lib/ui/lab/juicinessLabContext';
+import { WAIT_MS } from '../lib/ui/lab/types';
+import { specimenAttr } from '../lib/ui/Specimen';
+import { ambiguousAlertClass, useSelectThenNavigate } from '../lib/ui/selectThenNavigate';
 import { LineItemsTable } from '../components/orders/LineItemsTable';
 import { JuicyStatusHero } from '../components/ui/JuicyStatusHero';
 import { useOrders } from '../context/OrderContext';
@@ -21,6 +25,8 @@ export function InspectionDetailPage() {
   const { orderId } = useParams<{ orderId: string }>();
   const navigate = useNavigate();
   const { getOrder, upsertOrder } = useOrders();
+  const lab = useJuicinessLab();
+  const { goBack } = useSelectThenNavigate();
   const order = orderId ? getOrder(orderId) : undefined;
 
   const initialDraft = useMemo(() => (order ? buildInspectionDraft(order) : null), [order]);
@@ -57,9 +63,11 @@ export function InspectionDetailPage() {
     }
     const err = validateInspectionDraft(draft, order);
     if (err) return setError(err);
-    upsertOrder(applyInspectionAcceptance(order, draft));
-    burstCelebration('inspection');
-    navigate('/inspection');
+    void lab.theatricalWait(WAIT_MS.action).then(() => {
+      upsertOrder(applyInspectionAcceptance(order, draft));
+      burstCelebration('inspection');
+      navigate('/inspection');
+    });
   };
 
   const submitReject = () => {
@@ -67,8 +75,14 @@ export function InspectionDetailPage() {
     const rejectDraft = { ...draft, result: '不合格' as InspectionResult };
     const err = validateInspectionDraft(rejectDraft, order);
     if (err) return setError(err);
-    upsertOrder(applyInspectionRejection(order, rejectDraft));
-    navigate('/inspection');
+    void lab.askCelebrationConfirm('検収を差し戻しますか？🎉', '不合格として差し戻します。おめでとうございます、実行しますか？').then((ok) => {
+      if (!ok) return;
+      void lab.theatricalWait(WAIT_MS.action).then(() => {
+        upsertOrder(applyInspectionRejection(order, rejectDraft));
+        lab.showToast('warning', '検収を差し戻しました');
+        navigate('/inspection');
+      });
+    });
   };
 
   return (
@@ -81,7 +95,7 @@ export function InspectionDetailPage() {
       </p>
 
       {error && (
-        <div className="rounded border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-900" role="alert">
+        <div className={ambiguousAlertClass()} role="alert">
           {error}
         </div>
       )}
@@ -160,7 +174,10 @@ export function InspectionDetailPage() {
                       <input
                         type="checkbox"
                         checked={row.passed}
-                        onChange={(e) => updateLine(item.id, { passed: e.target.checked })}
+                        onChange={(e) => {
+                          updateLine(item.id, { passed: e.target.checked });
+                          if (e.target.checked) burstMinorCelebration();
+                        }}
                       />
                     </td>
                     <td className="p-2">
@@ -231,9 +248,13 @@ export function InspectionDetailPage() {
           <JuicyButton variant="danger" data-testid="inspection-reject" onClick={submitReject}>
             検収差戻し（差し戻しへ）
           </JuicyButton>
-          <Link to="/inspection" className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 shadow-sm hover:bg-slate-50">
+          <JuicyButton
+            variant="secondary"
+            onClick={() => goBack('/inspection')}
+            {...specimenAttr('重みの均一化', '全ボタン同一ホバー', '検収確定も差戻しも同じ跳ね方をする')}
+          >
             一覧に戻る
-          </Link>
+          </JuicyButton>
         </motion.div>
       </section>
     </div>

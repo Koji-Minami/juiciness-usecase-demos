@@ -3,6 +3,9 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { burstCelebration } from '../lib/ui/confetti';
 import { JuicyButton } from '../lib/ui/JuicyButton';
+import { useJuicinessLab } from '../lib/ui/lab/juicinessLabContext';
+import { ambiguousAlertClass, useSelectThenNavigate } from '../lib/ui/selectThenNavigate';
+import { specimenAttr } from '../lib/ui/Specimen';
 import { ApprovalTimeline } from '../components/orders/ApprovalTimeline';
 import { AttachmentList } from '../components/orders/AttachmentList';
 import { LineItemsTable } from '../components/orders/LineItemsTable';
@@ -24,6 +27,8 @@ export function OrderDetailPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { orders, getOrder, upsertOrder } = useOrders();
+  const { goBack } = useSelectThenNavigate();
+  const lab = useJuicinessLab();
   const order = id ? getOrder(id) : undefined;
 
   const [approveComment, setApproveComment] = useState('');
@@ -68,6 +73,7 @@ export function OrderDetailPage() {
     if (complete) {
       burstCelebration('approval');
     }
+    lab.showToast('success', '承認しました');
     setApproveComment('');
   };
 
@@ -85,6 +91,7 @@ export function OrderDetailPage() {
       rejectionReason: reason,
       updatedAt: new Date().toISOString(),
     });
+    lab.showToast('warning', '差し戻しました');
     setRejectReason('');
   };
 
@@ -109,7 +116,7 @@ export function OrderDetailPage() {
       )}
 
       {order.status === '差し戻し' && order.rejectionReason && (
-        <div className="rounded border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-900" data-testid="rejection-banner">
+        <div className={ambiguousAlertClass()} data-testid="rejection-banner" {...specimenAttr('意味の曖昧化', '警告も同じ赤shake', '差し戻し警告が未入力エラーと同じ見た目で震える')}>
           <p className="font-semibold">差し戻し理由</p>
           <p className="mt-1">{order.rejectionReason}</p>
         </div>
@@ -213,18 +220,19 @@ export function OrderDetailPage() {
         </section>
       )}
 
-      <BackButton onBack={() => navigate('/')} />
+      <BackButton onBack={() => goBack('/')} />
     </div>
   );
 }
 
 function DetailHeader({ order }: { order: PurchaseOrder }) {
+  const { goBack } = useSelectThenNavigate();
   return (
     <div>
       <p className="text-sm text-slate-500">
-        <Link to="/" className="text-blue-700 hover:underline">
+        <button type="button" className="text-blue-700 hover:underline" onClick={() => goBack('/')}>
           一覧
-        </Link>{' '}
+        </button>{' '}
         / {order.applicationNumber}
       </p>
       <h2 className="mt-1 text-xl font-semibold text-slate-900">{order.title}</h2>
@@ -301,7 +309,12 @@ function PageNotFound() {
 
 function BackButton({ onBack }: { onBack: () => void }) {
   return (
-    <JuicyButton variant="secondary" className="px-3 py-2" onClick={onBack}>
+    <JuicyButton
+      variant="secondary"
+      className="px-3 py-2"
+      onClick={onBack}
+      {...specimenAttr('待ち時間', '戻る遷移の演出待ち', '一覧へ戻る前に860msの演出ロックが入る')}
+    >
       一覧に戻る
     </JuicyButton>
   );
