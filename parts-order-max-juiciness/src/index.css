@@ -342,6 +342,12 @@ body {
   margin-right: 0;
   overflow: hidden;
   isolation: isolate;
+  /* 注釈トグル（右下 fixed + right-4）分をクリップ領域から除外 */
+  padding-right: 15.5rem;
+}
+
+[data-annotation='on'] .juicy-footer-marquee {
+  padding-right: 0;
 }
 
 .juicy-status-rainbow {

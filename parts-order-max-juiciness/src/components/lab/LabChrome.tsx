@@ -48,7 +48,7 @@ export function LabChrome() {
         category="アクセシビリティの侵害"
         name="reduced-motion無視"
         harm="OSの動きを減らす設定でも演出が止まらない"
-        className={`fixed right-4 z-[86] ${lab.annotationMode ? 'bottom-4' : 'bottom-[4.5rem]'}`}
+        className={`fixed right-4 z-[86] ${lab.annotationMode ? 'bottom-4' : 'bottom-[5.75rem]'}`}
       >
         <motion.button
           type="button"
