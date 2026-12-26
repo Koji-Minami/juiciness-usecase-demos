@@ -1,7 +1,7 @@
 import { motion } from 'motion/react';
+import { useLocale } from '../../i18n/LocaleProvider';
 import type { ApprovalStep } from '../../types/order';
 import { employeeName, employeeRoleLine } from '../../utils/approvalRoute';
-import { formatDateTime } from '../../utils/totals';
 
 const statusStyle: Record<ApprovalStep['status'], string> = {
   完了: 'border-emerald-300 bg-emerald-50 text-emerald-900',
@@ -11,6 +11,7 @@ const statusStyle: Record<ApprovalStep['status'], string> = {
 };
 
 export function ApprovalTimeline({ steps }: { steps: ApprovalStep[] }) {
+  const { t, label, displayText, formatDateTime } = useLocale();
   return (
     <ol className="space-y-3" data-testid="approval-timeline">
       {steps.map((step, index) => {
@@ -81,7 +82,7 @@ export function ApprovalTimeline({ steps }: { steps: ApprovalStep[] }) {
               }`}
             >
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold text-slate-900">{step.role}</span>
+                <span className="font-semibold text-slate-900">{label(step.role)}</span>
                 <motion.span
                   initial={{ scale: 0.6, opacity: 0 }}
                   animate={isPending ? { scale: [1, 1.12, 1], opacity: 1 } : { scale: 1, opacity: 1 }}
@@ -94,7 +95,7 @@ export function ApprovalTimeline({ steps }: { steps: ApprovalStep[] }) {
                         : statusStyle[step.status]
                   }`}
                 >
-                  {isPending ? `${step.role}承認待ち` : isDone ? (step.role === '起票' ? '完了' : '承認済み') : step.status}
+                  {isPending ? t('hero.rolePending', { role: label(step.role) }) : isDone ? (step.role === '起票' ? label('完了') : label('承認済み')) : label(step.status)}
                 </motion.span>
               </div>
               {step.approverEmployeeId && (
@@ -104,7 +105,7 @@ export function ApprovalTimeline({ steps }: { steps: ApprovalStep[] }) {
                 </p>
               )}
               {step.actedAt && <p className="mt-1 text-xs text-slate-500">{formatDateTime(step.actedAt)}</p>}
-              {step.comment && <p className="mt-2 rounded bg-slate-50 px-2 py-1 text-sm text-slate-700">{step.comment}</p>}
+              {step.comment && <p className="mt-2 rounded bg-slate-50 px-2 py-1 text-sm text-slate-700">{displayText(step.comment)}</p>}
             </motion.div>
           </motion.li>
         );

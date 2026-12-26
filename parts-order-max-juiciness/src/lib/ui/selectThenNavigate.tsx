@@ -11,9 +11,13 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
+import { useLocale } from '../../i18n/LocaleProvider';
+import { useJuicinessLab } from './lab/juicinessLabContext';
+import { WAIT_MS } from './lab/types';
 
 const RUSH_MS = 340;
 const EXIT_MS = 520;
+const BACK_MS = 860;
 
 type FlightRect = { top: number; left: number; width: number; height: number };
 
@@ -26,13 +30,10 @@ type SelectTransitionValue = {
   selectedId: string | null;
   pulling: boolean;
   go: (to: string, id: string, row: HTMLElement) => void;
+  goBack: (to: string) => void;
 };
 
 const SelectTransitionContext = createContext<SelectTransitionValue | null>(null);
-
-function prefersReducedMotion() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
 
 function snapshotRow(row: HTMLElement): FlightState {
   const rect = row.getBoundingClientRect();
@@ -79,26 +80,22 @@ export function rowFromEventTarget(target: EventTarget | null): HTMLElement | nu
 
 export function SelectTransitionProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
+  const { addWait } = useJuicinessLab();
+  const { t } = useLocale();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [flight, setFlight] = useState<FlightState | null>(null);
   const [pulling, setPulling] = useState(false);
+  const [backing, setBacking] = useState(false);
   const locking = useRef(false);
 
   const go = useCallback(
     (to: string, id: string, row: HTMLElement) => {
       if (locking.current) return;
       locking.current = true;
-      const snapshot = prefersReducedMotion() ? null : snapshotRow(row);
+      const snapshot = snapshotRow(row);
       setSelectedId(id);
-
-      if (prefersReducedMotion()) {
-        navigate(to);
-        setSelectedId(null);
-        locking.current = false;
-        return;
-      }
-
       setFlight(snapshot);
+      addWait(WAIT_MS.listLock);
       window.setTimeout(() => {
         setPulling(true);
         navigate(to);
@@ -110,15 +107,41 @@ export function SelectTransitionProvider({ children }: { children: ReactNode }) 
         locking.current = false;
       }, RUSH_MS + EXIT_MS);
     },
-    [navigate],
+    [addWait, navigate],
   );
 
-  const value = useMemo(() => ({ selectedId, pulling, go }), [selectedId, pulling, go]);
+  const goBack = useCallback(
+    (to: string) => {
+      if (locking.current) return;
+      locking.current = true;
+      setBacking(true);
+      addWait(WAIT_MS.back);
+      window.setTimeout(() => {
+        navigate(to);
+      }, 340);
+      window.setTimeout(() => {
+        setBacking(false);
+        locking.current = false;
+      }, BACK_MS);
+    },
+    [addWait, navigate],
+  );
+
+  const value = useMemo(() => ({ selectedId, pulling, go, goBack }), [selectedId, pulling, go, goBack]);
 
   return (
     <SelectTransitionContext.Provider value={value}>
       {children}
       {flight && createPortal(<RowFlight flight={flight} />, document.body)}
+      {backing &&
+        createPortal(
+          <div className="pointer-events-none fixed inset-0 z-[70] flex items-center justify-center bg-violet-900/20">
+            <div className="rounded-2xl border border-violet-300 bg-white px-6 py-4 text-sm font-bold text-violet-900 shadow-xl">
+              {t('lab.backing')}
+            </div>
+          </div>,
+          document.body,
+        )}
     </SelectTransitionContext.Provider>
   );
 }
@@ -158,4 +181,8 @@ function RowFlight({ flight }: { flight: FlightState }) {
 
 export function requiredShakeClass(empty: boolean) {
   return empty ? 'juicy-required-shake juicy-required-empty' : '';
+}
+
+export function ambiguousAlertClass() {
+  return 'juicy-required-shake juicy-required-empty rounded border border-rose-400 bg-rose-50 px-4 py-3 text-sm text-rose-900';
 }

@@ -14,6 +14,15 @@ const variantClass: Record<Variant, string> = {
   nav: 'border-slate-300 bg-white text-slate-800 shadow-sm hover:bg-slate-50',
 };
 
+export const juicyHover = {
+  y: -6,
+  scale: 1.08,
+  rotate: -1.2,
+  boxShadow: '0 14px 28px rgb(37 99 235 / 0.28)',
+};
+
+export const juicyTap = { y: 3, scale: 0.9, rotate: 1 };
+
 type JuicyButtonProps = Omit<HTMLMotionProps<'button'>, 'children'> & {
   variant?: Variant;
   children: ReactNode;
@@ -24,10 +33,10 @@ export function JuicyButton({ variant = 'secondary', children, className = '', .
   return (
     <motion.button
       type="button"
-      whileHover={{ y: -6, scale: 1.08, rotate: -1.2, boxShadow: '0 14px 28px rgb(37 99 235 / 0.28)' }}
-      whileTap={{ y: 3, scale: 0.9, rotate: 1 }}
+      whileHover={juicyHover}
+      whileTap={juicyTap}
       transition={{ type: 'spring', stiffness: 520, damping: 16, mass: 0.55 }}
-      className={`rounded-lg border px-4 py-2 text-sm font-medium transition-colors ${variantClass[variant]} ${className}`}
+      className={`juicy-layout-shift rounded-lg border px-4 py-2 text-sm font-medium transition-colors ${variantClass[variant]} ${className}`}
       {...rest}
     >
       {children}

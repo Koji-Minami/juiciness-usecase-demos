@@ -1,3 +1,4 @@
+import { useLocale } from '../../i18n/LocaleProvider';
 import type { OrderStatus } from '../../types/order';
 
 const styles: Record<OrderStatus, string> = {
@@ -9,11 +10,12 @@ const styles: Record<OrderStatus, string> = {
 };
 
 export function StatusBadge({ status }: { status: OrderStatus }) {
+  const { label } = useLocale();
   return (
     <span
       className={`inline-flex items-center rounded border px-2 py-0.5 text-xs font-medium whitespace-nowrap ${styles[status]}`}
     >
-      {status}
+      {label(status)}
     </span>
   );
 }

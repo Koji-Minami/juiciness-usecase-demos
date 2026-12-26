@@ -5,6 +5,7 @@ import { AttachmentList } from '../components/orders/AttachmentList';
 import { LineItemsTable } from '../components/orders/LineItemsTable';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { useOrders } from '../context/OrderContext';
+import { useLocale } from '../i18n/LocaleProvider';
 import type { PurchaseOrder } from '../types/order';
 import {
   employeeName,
@@ -14,12 +15,12 @@ import {
   simulateApprove,
   simulateReject,
 } from '../utils/approvalRoute';
-import { formatDate, formatDateTime } from '../utils/totals';
 
 export function OrderDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { getOrder, upsertOrder } = useOrders();
+  const { t, label, displayText, formatDate, formatDateTime } = useLocale();
   const order = id ? getOrder(id) : undefined;
 
   const [approveComment, setApproveComment] = useState('');
@@ -48,7 +49,7 @@ export function OrderDetailPage() {
   const handleReject = () => {
     const reason = rejectReason.trim();
     if (!reason) {
-      window.alert('差し戻し理由を入力してください。');
+      window.alert(t('detail.rejectAlert'));
       return;
     }
     const steps = simulateReject(order.approvalSteps, reason);
@@ -71,20 +72,20 @@ export function OrderDetailPage() {
 
       {order.status === '差し戻し' && order.rejectionReason && (
         <div className="rounded border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-900" data-testid="rejection-banner">
-          <p className="font-semibold">差し戻し理由</p>
-          <p className="mt-1">{order.rejectionReason}</p>
+          <p className="font-semibold">{t('detail.rejectReason')}</p>
+          <p className="mt-1">{displayText(order.rejectionReason)}</p>
         </div>
       )}
 
       {order.status === '検収待ち' && (
         <div className="rounded border border-sky-300 bg-sky-50 px-4 py-3 text-sm text-sky-950" data-testid="inspection-pending-banner">
-          <p className="font-semibold">検収待ち</p>
-          <p className="mt-1">承認・発注手続きが完了しました。納品物の受入検収を実施してください。</p>
+          <p className="font-semibold">{t('detail.inspectPending')}</p>
+          <p className="mt-1">{t('detail.inspectLead')}</p>
           <Link
             to={`/inspection/${order.id}`}
             className="mt-2 inline-flex rounded border border-sky-700 bg-sky-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-800"
           >
-            検収画面を開く
+            {t('detail.openInspection')}
           </Link>
         </div>
       )}
@@ -96,23 +97,23 @@ export function OrderDetailPage() {
             className="inline-flex rounded border border-blue-600 bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
             data-testid="edit-resubmit-button"
           >
-            {order.status === '下書き' ? '入力を再開' : '編集して再申請'}
+            {order.status === '下書き' ? t('detail.resume') : t('detail.resubmit')}
           </Link>
         </div>
       )}
 
       <section className="rounded border border-slate-200 bg-white p-4">
-        <h3 className="text-base font-semibold text-slate-900">基本情報</h3>
+        <h3 className="text-base font-semibold text-slate-900">{t('detail.basic')}</h3>
         <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
-          <DetailField label="発注種別" value={order.orderType} />
-          <DetailField label="製造指図番号" value={order.manufacturingOrderCode} />
-          <DetailField label="仕入先" value={order.supplierName} />
-          <DetailField label="納品先工場・ライン" value={order.deliveryLocation} />
-          <DetailField label="希望納期" value={formatDate(order.desiredDeliveryDate)} />
-          <DetailField label="申請番号" value={order.applicationNumber} />
+          <DetailField label={t('detail.orderType')} value={label(order.orderType)} />
+          <DetailField label={t('detail.mfg')} value={order.manufacturingOrderCode} />
+          <DetailField label={t('detail.supplier')} value={order.supplierName} />
+          <DetailField label={t('detail.delivery')} value={label(order.deliveryLocation)} />
+          <DetailField label={t('detail.due')} value={formatDate(order.desiredDeliveryDate)} />
+          <DetailField label={t('detail.number')} value={order.applicationNumber} />
           {order.backgroundNote && (
             <div className="sm:col-span-2">
-              <dt className="text-slate-500">発注背景・備考</dt>
+              <dt className="text-slate-500">{t('detail.note')}</dt>
               <dd className="mt-0.5 text-slate-900">{order.backgroundNote}</dd>
             </div>
           )}
@@ -120,31 +121,31 @@ export function OrderDetailPage() {
       </section>
 
       <section>
-        <h3 className="mb-2 text-base font-semibold text-slate-900">部品明細</h3>
+        <h3 className="mb-2 text-base font-semibold text-slate-900">{t('detail.lines')}</h3>
         <LineItemsTable items={order.lineItems} showFooter />
       </section>
 
       <section>
-        <h3 className="mb-2 text-base font-semibold text-slate-900">添付資料</h3>
+        <h3 className="mb-2 text-base font-semibold text-slate-900">{t('detail.attachments')}</h3>
         <AttachmentList attachments={order.attachments} />
       </section>
 
       <section>
-        <h3 className="mb-3 text-base font-semibold text-slate-900">承認タイムライン</h3>
+        <h3 className="mb-3 text-base font-semibold text-slate-900">{t('detail.timeline')}</h3>
         <ApprovalTimeline steps={order.approvalSteps} />
       </section>
 
       {order.inspection && (
         <section className="rounded border border-slate-200 bg-white p-4" data-testid="inspection-record">
-          <h3 className="text-base font-semibold text-slate-900">検収記録</h3>
+          <h3 className="text-base font-semibold text-slate-900">{t('detail.inspectRecord')}</h3>
           <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-            <DetailField label="検収結果" value={order.inspection.result} />
-            <DetailField label="検収日時" value={formatDateTime(order.inspection.inspectedAt)} />
-            <DetailField label="検収担当" value={employeeName(order.inspection.inspectorEmployeeId)} />
+            <DetailField label={t('detail.inspectResult')} value={label(order.inspection.result)} />
+            <DetailField label={t('detail.inspectAt')} value={formatDateTime(order.inspection.inspectedAt)} />
+            <DetailField label={t('detail.inspector')} value={employeeName(order.inspection.inspectorEmployeeId)} />
             {order.inspection.comment && (
               <div className="sm:col-span-2">
-                <dt className="text-slate-500">コメント</dt>
-                <dd className="text-slate-900">{order.inspection.comment}</dd>
+                <dt className="text-slate-500">{t('detail.comment')}</dt>
+                <dd className="text-slate-900">{displayText(order.inspection.comment)}</dd>
               </div>
             )}
           </dl>
@@ -153,9 +154,9 @@ export function OrderDetailPage() {
 
       {canSimulate && currentStep && (
         <section className="rounded border-2 border-dashed border-amber-400 bg-amber-50/50 p-4" data-testid="approver-simulation">
-          <h3 className="text-base font-semibold text-amber-950">承認者シミュレーション（デモ）</h3>
+          <h3 className="text-base font-semibold text-amber-950">{t('detail.simTitle')}</h3>
           <p className="mt-1 text-sm text-amber-900">
-            現在の承認者: {currentStep.role} — {employeeName(currentStep.approverEmployeeId)}
+            {t('detail.currentApprover')} {label(currentStep.role)} — {employeeName(currentStep.approverEmployeeId)}
           </p>
           <ApprovalSimulationForm
             approveComment={approveComment}
@@ -174,11 +175,12 @@ export function OrderDetailPage() {
 }
 
 function DetailHeader({ order }: { order: PurchaseOrder }) {
+  const { t } = useLocale();
   return (
     <div>
       <p className="text-sm text-slate-500">
         <Link to="/" className="text-blue-700 hover:underline">
-          一覧
+          {t('detail.list')}
         </Link>{' '}
         / {order.applicationNumber}
       </p>
@@ -211,16 +213,17 @@ function ApprovalSimulationForm({
   onApprove: () => void;
   onReject: () => void;
 }) {
+  const { t } = useLocale();
   return (
     <div className="mt-4 grid gap-4 lg:grid-cols-2">
       <div className="space-y-2">
-        <label className="block text-sm font-medium text-slate-800">承認コメント（任意）</label>
+        <label className="block text-sm font-medium text-slate-800">{t('detail.approveComment')}</label>
         <textarea
           value={approveComment}
           onChange={(e) => onApproveComment(e.target.value)}
           rows={3}
           className="w-full rounded border border-slate-300 px-3 py-2 text-sm"
-          placeholder="承認時のコメント"
+          placeholder={t('detail.approvePlaceholder')}
         />
         <button
           type="button"
@@ -228,17 +231,17 @@ function ApprovalSimulationForm({
           onClick={onApprove}
           className="rounded border border-emerald-700 bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800"
         >
-          承認する
+          {t('detail.approve')}
         </button>
       </div>
       <div className="space-y-2">
-        <label className="block text-sm font-medium text-slate-800">差し戻し理由（必須）</label>
+        <label className="block text-sm font-medium text-slate-800">{t('detail.rejectRequired')}</label>
         <textarea
           value={rejectReason}
           onChange={(e) => onRejectReason(e.target.value)}
           rows={3}
           className="w-full rounded border border-slate-300 px-3 py-2 text-sm"
-          placeholder="差し戻しの理由を入力"
+          placeholder={t('detail.rejectPlaceholder')}
         />
         <button
           type="button"
@@ -246,7 +249,7 @@ function ApprovalSimulationForm({
           onClick={onReject}
           className="rounded border border-rose-700 bg-white px-4 py-2 text-sm font-medium text-rose-800 hover:bg-rose-50"
         >
-          差し戻す
+          {t('detail.reject')}
         </button>
       </div>
     </div>
@@ -254,24 +257,26 @@ function ApprovalSimulationForm({
 }
 
 function PageNotFound() {
+  const { t } = useLocale();
   return (
     <div className="rounded border border-slate-200 bg-white p-8 text-center">
-      <p className="text-slate-700">指定された発注が見つかりません。</p>
+      <p className="text-slate-700">{t('detail.notFound')}</p>
       <Link to="/" className="mt-4 inline-block text-blue-700 hover:underline">
-        一覧へ
+        {t('detail.toList')}
       </Link>
     </div>
   );
 }
 
 function BackButton({ onBack }: { onBack: () => void }) {
+  const { t } = useLocale();
   return (
     <button
       type="button"
       onClick={onBack}
       className="rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
     >
-      一覧に戻る
+      {t('detail.back')}
     </button>
   );
 }
