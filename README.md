@@ -21,6 +21,15 @@ UI **Juiciness**（操作感・リッチさ）を **通常版 / Max / Appropriat
 
 ## プロジェクト一覧
 
+### 社内ポータル（`portal-*`）
+
+| ディレクトリ | 版 | 状態 |
+|-------------|-----|------|
+| `portal-baseline/` | 通常版 | 作成中（別作業） |
+| [`portal-max-juiciness/`](./portal-max-juiciness/) | Max Juiciness | 実装済み（`portal-shared` から派生） |
+
+開発ポートの推奨: baseline `5176` / max `5177`（実装時に `vite.config.ts` で指定）。
+
 ### 製造業・部品発注システム（`parts-order-*`）
 
 | ディレクトリ | 版 | 状態 |
