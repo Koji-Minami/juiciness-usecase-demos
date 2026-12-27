@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" role="img">
+  <rect width="1200" height="420" fill="#fff7ed"/>
+  <rect x="0" y="300" width="1200" height="120" fill="#fed7aa"/>
+  <rect x="60" y="80" width="500" height="200" rx="12" fill="#fff" stroke="#fdba74"/>
+  <ellipse cx="200" cy="180" rx="70" ry="50" fill="#f97316" opacity="0.85"/>
+  <ellipse cx="320" cy="190" rx="55" ry="40" fill="#84cc16" opacity="0.8"/>
+  <ellipse cx="420" cy="175" rx="50" ry="45" fill="#a16207" opacity="0.75"/>
+  <rect x="600" y="100" width="520" height="28" rx="6" fill="#fdba74"/>
+  <rect x="600" y="145" width="460" height="20" rx="4" fill="#ffedd5"/>
+  <rect x="600" y="180" width="400" height="20" rx="4" fill="#ffedd5"/>
+  <text x="60" y="50" fill="#9a3412" font-family="sans-serif" font-size="28" font-weight="600">社員食堂 — 冬の定食フェア</text>
+</svg>
