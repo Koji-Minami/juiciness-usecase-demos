@@ -51,7 +51,10 @@ export function HeroCarousel({ articlesById }: { articlesById: Map<string, Porta
       aria-roledescription="carousel"
       aria-label="注目のお知らせ"
     >
-      <div className="relative aspect-[1200/420] max-h-[280px] w-full bg-slate-100 sm:max-h-[320px]">
+      <div
+        className="relative aspect-[1200/420] w-full bg-slate-100"
+        data-testid="carousel-frame"
+      >
         {slides.map((slide, i) => (
           <div
             key={slide.articleId}
@@ -65,7 +68,8 @@ export function HeroCarousel({ articlesById }: { articlesById: Map<string, Porta
             <img
               src={`/${slide.imageFile}`}
               alt={slide.imageAlt}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-cover object-top"
+              data-testid={`carousel-image-${slide.articleId}`}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/25 to-transparent" />
             <SlideCaption slide={slide} visible={i === index} />

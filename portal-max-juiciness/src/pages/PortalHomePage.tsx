@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { DemoNotImplementedModal } from '../components/home/DemoNotImplementedModal';
 import { JuicyAppShortcuts } from '../components/home/JuicyAppShortcuts';
 import { JuicyHeroCarousel } from '../components/home/JuicyHeroCarousel';
+import { ShortcutCutIn } from '../components/home/ShortcutCutIn';
 import { JuicyNewsRow } from '../components/home/JuicyNewsRow';
 import { JuicyPanel } from '../lib/ui/JuicyCard';
 import { usePortal } from '../context/PortalContext';
@@ -23,6 +24,16 @@ export function PortalHomePage() {
   const [keyword, setKeyword] = useState('');
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [shortcutModal, setShortcutModal] = useState<string | null>(null);
+  const [cutInLabel, setCutInLabel] = useState<string | null>(null);
+
+  const openShortcut = (label: string) => {
+    if (cutInLabel || shortcutModal) return;
+    setCutInLabel(label);
+    window.setTimeout(() => {
+      setCutInLabel(null);
+      setShortcutModal(label);
+    }, 900);
+  };
 
   const filtered = useMemo(
     () => filterArticles(articles, persisted, { category, keyword, unreadOnly }),
@@ -35,7 +46,7 @@ export function PortalHomePage() {
     <div className="space-y-8" data-testid="article-list-page">
       <JuicyHeroCarousel articles={articles} />
 
-      <JuicyAppShortcuts onShortcutClick={(label) => setShortcutModal(label)} />
+      <JuicyAppShortcuts onShortcutClick={openShortcut} />
 
       <section data-testid="news-list-section" className="space-y-4">
         <header>
@@ -119,6 +130,10 @@ export function PortalHomePage() {
           )}
         </ul>
       </section>
+
+      <AnimatePresence>
+        {cutInLabel && <ShortcutCutIn key="cut-in" appLabel={cutInLabel} />}
+      </AnimatePresence>
 
       {shortcutModal && (
         <DemoNotImplementedModal appLabel={shortcutModal} onClose={() => setShortcutModal(null)} />

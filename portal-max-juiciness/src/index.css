@@ -105,13 +105,31 @@ body {
   opacity: 1;
 }
 
+@keyframes juicy-ticker {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.juicy-ticker-track {
+  animation: juicy-ticker 16s linear infinite;
+}
+
+[data-testid='urgent-ticker']:hover .juicy-ticker-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .juicy-header-band,
   .juicy-importance-uniform,
   .juicy-article-card,
   .juicy-unread-orbit,
   .juicy-unread-dot,
-  .juicy-filter-active {
+  .juicy-filter-active,
+  .juicy-ticker-track {
     animation: none;
   }
 }

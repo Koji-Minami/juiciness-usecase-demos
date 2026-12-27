@@ -1,17 +1,21 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
+import { createPortal } from 'react-dom';
 import type { PortalArticle } from '../../types/portalArticle';
 import {
   CAROUSEL_FEATURED_ARTICLE_IDS,
   CAROUSEL_HERO_IMAGE_BY_ARTICLE_ID,
 } from '../../data/carouselConfig';
+import { CarouselZoomOverlay, type CarouselZoomState } from './CarouselZoomOverlay';
 
 const AUTO_MS = 2200;
 
 export function JuicyHeroCarousel({ articles }: { articles: PortalArticle[] }) {
+  const navigate = useNavigate();
+  const frameRef = useRef<HTMLDivElement>(null);
   const slides = useMemo(
-  () =>
+    () =>
       CAROUSEL_FEATURED_ARTICLE_IDS.map((id) => articles.find((a) => a.id === id)).filter(
         (a): a is PortalArticle => Boolean(a),
       ),
@@ -19,6 +23,7 @@ export function JuicyHeroCarousel({ articles }: { articles: PortalArticle[] }) {
   );
 
   const [index, setIndex] = useState(0);
+  const [zoom, setZoom] = useState<CarouselZoomState | null>(null);
 
   const go = useCallback(
     (next: number) => {
@@ -29,19 +34,40 @@ export function JuicyHeroCarousel({ articles }: { articles: PortalArticle[] }) {
   );
 
   useEffect(() => {
-    if (slides.length <= 1) return;
+    if (slides.length <= 1 || zoom) return;
     const t = window.setInterval(() => go(index + 1), AUTO_MS);
     return () => window.clearInterval(t);
-  }, [go, index, slides.length]);
+  }, [go, index, slides.length, zoom]);
 
   if (slides.length === 0) return null;
 
   const current = slides[index];
   const imageSrc = CAROUSEL_HERO_IMAGE_BY_ARTICLE_ID[current.id as keyof typeof CAROUSEL_HERO_IMAGE_BY_ARTICLE_ID];
 
+  const startZoom = (article: PortalArticle, src: string) => {
+    const rect = frameRef.current?.getBoundingClientRect();
+    if (!rect) {
+      navigate(`/articles/${article.id}`);
+      return;
+    }
+    setZoom({
+      articleId: article.id,
+      title: article.title,
+      imageSrc: src,
+      rect: { top: rect.top, left: rect.left, width: rect.width, height: rect.height },
+    });
+    window.setTimeout(() => {
+      setZoom(null);
+      navigate(`/articles/${article.id}`);
+    }, 580);
+  };
+
   return (
     <section className="relative" data-testid="hero-carousel" aria-roledescription="carousel" aria-label="注目のお知らせ">
-      <div className="juicy-carousel-shell relative overflow-hidden rounded-2xl border-4 border-fuchsia-400/60 shadow-2xl">
+      <div
+        ref={frameRef}
+        className="juicy-carousel-shell relative overflow-hidden rounded-2xl border-4 border-fuchsia-400/60 shadow-2xl"
+      >
         <AnimatePresence mode="wait">
           <motion.div
             key={current.id}
@@ -66,6 +92,13 @@ export function JuicyHeroCarousel({ articles }: { articles: PortalArticle[] }) {
               to={`/articles/${current.id}`}
               className="absolute inset-0 flex flex-col justify-end p-5 sm:p-8"
               data-testid={`carousel-slide-link-${current.id}`}
+              onClick={(event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+                  return;
+                }
+                event.preventDefault();
+                startZoom(current, imageSrc);
+              }}
             >
               <motion.span
                 className="mb-2 inline-flex w-fit rounded-full bg-yellow-300/90 px-3 py-1 text-[11px] font-black uppercase tracking-widest text-yellow-50"
@@ -119,6 +152,8 @@ export function JuicyHeroCarousel({ articles }: { articles: PortalArticle[] }) {
           />
         ))}
       </div>
+
+      {zoom && createPortal(<CarouselZoomOverlay zoom={zoom} />, document.body)}
     </section>
   );
 }

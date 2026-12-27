@@ -28,6 +28,12 @@ test.describe('社内ポータル（通常版）', () => {
     await expect(page.getByTestId('hero-carousel')).toBeVisible();
     await expect(page.getByTestId('carousel-slide-0')).toHaveAttribute('data-active', 'true');
     await expect(page.getByTestId(`carousel-link-${URGENT_ID}`)).toBeVisible();
+    const frame = page.getByTestId('carousel-frame');
+    const frameBox = await frame.boundingBox();
+    expect(frameBox).toBeTruthy();
+    expect(frameBox!.width / frameBox!.height).toBeGreaterThan(2.7);
+    expect(frameBox!.width / frameBox!.height).toBeLessThan(3.0);
+    await expect(page.getByTestId(`carousel-image-${URGENT_ID}`)).toHaveCSS('object-position', '50% 0%');
 
     await page.getByTestId('carousel-next').click();
     await expect(page.getByTestId('carousel-slide-1')).toHaveAttribute('data-active', 'true');

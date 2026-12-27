@@ -20,6 +20,12 @@ test.describe('社内ポータル Max Juiciness', () => {
   test('トップ：カルーセル・ショートカット・ニュース一覧', async ({ page }) => {
     await expect(page.getByTestId('article-list-page')).toBeVisible();
     await expect(page.getByTestId('hero-carousel')).toBeVisible();
+    await expect(page.getByTestId('urgent-ticker')).toBeVisible();
+    await expect(page.getByTestId('urgent-ticker-link')).toContainText(
+      '基幹業務システム停止のお知らせ（受発注・在庫照会）',
+    );
+    await expect(page.getByTestId('helper-ai-buddy')).toBeVisible();
+    await expect(page.getByTestId('helper-ai-bubble')).not.toHaveText('');
     expect(await page.locator(`[data-testid="carousel-slide-link-${URGENT_ID}"]`).count()).toBe(0);
 
     await page.getByTestId('carousel-dot-0').click();
@@ -28,14 +34,33 @@ test.describe('社内ポータル Max Juiciness', () => {
     await expect(page.getByTestId('carousel-slide-link-pa-2026-020')).toBeVisible();
 
     await page.getByTestId('shortcut-attendance').click({ force: true });
+    await expect(page.getByTestId('shortcut-cut-in')).toBeVisible();
+    await expect(page.getByTestId('shortcut-cut-in-label')).toHaveText('勤怠管理');
     await expect(page.getByTestId('demo-not-implemented-modal')).toBeVisible();
     await expect(page.getByTestId('demo-not-implemented-message')).toContainText('デモ');
-    await page.getByTestId('demo-modal-close').click({ force: true });
-    expect(await page.getByTestId('demo-not-implemented-modal').count()).toBe(0);
+    await expect(page.getByTestId('shortcut-cut-in')).toHaveCount(0);
+    await page.getByTestId('demo-modal-close').click();
+    await expect(page.getByTestId('demo-not-implemented-modal')).toHaveCount(0);
 
     await expect(page.getByRole('heading', { name: 'お知らせ一覧', exact: true })).toBeVisible();
     await expect(page.getByTestId('news-list-section').getByTestId('article-list').locator('li')).toHaveCount(20);
     await expect(page.getByTestId('list-unread-count')).toContainText('未読');
+  });
+
+  test('カルーセルクリックでズームして記事詳細へ入る', async ({ page }) => {
+    await page.getByTestId('carousel-dot-0').click();
+    await page.getByTestId('carousel-slide-link-pa-2026-018').click();
+    await expect(page.getByTestId('carousel-zoom-overlay')).toBeVisible();
+    await expect(page.getByTestId('article-detail-page')).toBeVisible();
+    await expect(page.getByTestId('article-title')).toContainText('冬野菜の天ぷら定食');
+  });
+
+  test('緊急ティッカーから緊急記事へ到達できる', async ({ page }) => {
+    await page.getByTestId('urgent-ticker-link').click();
+    await expect(page.getByTestId('article-detail-page')).toBeVisible();
+    await expect(page.getByTestId('article-title')).toHaveText(
+      '基幹業務システム停止のお知らせ（受発注・在庫照会）',
+    );
   });
 
   test('ニュース：カテゴリ・検索3種', async ({ page }) => {

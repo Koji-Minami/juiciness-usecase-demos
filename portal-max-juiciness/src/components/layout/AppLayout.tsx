@@ -2,6 +2,8 @@ import { Link, Outlet, useLocation } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { usePortal } from '../../context/PortalContext';
 import { portalCompanyProfile } from '../../data/portalCompanyProfile';
+import { HelperAiBuddy } from './HelperAiBuddy';
+import { UrgentTicker } from './UrgentTicker';
 
 export function AppLayout() {
   const { resetDemoData } = usePortal();
@@ -67,6 +69,7 @@ export function AppLayout() {
           style={{ backgroundSize: '200% 100%' }}
           aria-hidden
         />
+        <UrgentTicker />
       </header>
       <main className="mx-auto max-w-5xl overflow-x-hidden px-4 py-6">
         <motion.div
@@ -78,6 +81,7 @@ export function AppLayout() {
           <Outlet />
         </motion.div>
       </main>
+      <HelperAiBuddy />
     </div>
   );
 }
