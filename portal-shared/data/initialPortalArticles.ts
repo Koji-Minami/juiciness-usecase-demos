@@ -126,7 +126,7 @@ export const initialPortalArticles: PortalArticle[] = [
   },
   {
     id: 'pa-2026-021',
-    title: '【緊急】基幹業務システム停止のお知らせ（受発注・在庫照会）',
+    title: '基幹業務システム停止のお知らせ（受発注・在庫照会）',
     category: 'IT',
     importance: '緊急',
     publishedAt: '2026-12-21',
