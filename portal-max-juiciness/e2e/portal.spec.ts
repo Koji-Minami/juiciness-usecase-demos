@@ -64,7 +64,10 @@ test.describe('社内ポータル Max Juiciness', () => {
     await page.getByTestId(`article-link-${URGENT_ID}`).click();
     await expect(page.getByTestId('article-detail-page')).toBeVisible();
     await expect(page.getByTestId('read-label')).toBeVisible();
-    await expect(page.getByTestId('article-title')).toContainText('基幹業務システム停止');
+    await expect(page.getByTestId('article-title')).toHaveText(
+      '基幹業務システム停止のお知らせ（受発注・在庫照会）',
+    );
+    await expect(page.getByTestId('article-title')).not.toContainText('【緊急】');
 
     await page.getByTestId('back-to-list').click();
     await expect(page.getByTestId(`article-row-${URGENT_ID}`)).toHaveAttribute('data-read', 'true');

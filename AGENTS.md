@@ -10,9 +10,12 @@
 
 | 目的 | 作業ディレクトリ |
 |------|------------------|
-| 通常版・業務ロジック | `parts-order-baseline/` |
-| Max Juiciness | `parts-order-max-juiciness/`（未作成時は baseline をコピーして作成） |
-| Appropriate Juiciness | `parts-order-appropriate-juiciness/`（同上） |
+| 部品発注・通常版 | `parts-order-baseline/` |
+| 部品発注・Max Juiciness | `parts-order-max-juiciness/`（未作成時は baseline をコピーして作成） |
+| 部品発注・Appropriate Juiciness | `parts-order-appropriate-juiciness/`（同上） |
+| ポータル共通データ | `portal-shared/` |
+| ポータル通常版 | `portal-baseline/` |
+| ポータル Max Juiciness | `portal-max-juiciness/` |
 
 ## コマンド（いずれも対象ディレクトリで実行）
 

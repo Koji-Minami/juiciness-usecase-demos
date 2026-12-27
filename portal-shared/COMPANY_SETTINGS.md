@@ -29,8 +29,8 @@
 ## データ連携の前提（デモ用）
 
 - 記事本文は `portal-shared/data/initialPortalArticles.ts` が唯一の初期データソース。
-- 将来 `portal-baseline` / `portal-max-juiciness` を baseline 手順で派生させる際、同ファイルを `src/data/` へコピーする。
-- `localStorage` のキーはバリアントごとに分離すること（部品発注版と同様。キー名はポータル実装時に `toyoseiki-portal-demo-*` 等で定義）。
+- `portal-baseline` / `portal-max-juiciness` は同ファイルを各 `src/data/` へコピーして使う。内容は正本と一致させる。
+- `localStorage` のキーはバリアントごとに分離する（baseline: `toyoseiki-portal-demo-baseline`、max: `toyoseiki-portal-demo-max`）。
 
 ## 型・要約データ
 

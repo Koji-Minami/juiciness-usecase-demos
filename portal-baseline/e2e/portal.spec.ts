@@ -47,6 +47,10 @@ test.describe('社内ポータル（通常版）', () => {
     await expect(page.getByTestId('news-section')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'お知らせ' })).toBeVisible();
     await expect(page.getByTestId(`article-row-${URGENT_ID}`)).toBeVisible();
+    await expect(page.getByTestId(`article-link-${URGENT_ID}`)).toContainText(
+      '基幹業務システム停止のお知らせ（受発注・在庫照会）',
+    );
+    await expect(page.getByTestId(`article-link-${URGENT_ID}`)).not.toContainText('【緊急】');
     await expect(page.getByTestId('article-list').locator('li')).toHaveCount(20);
 
     await page.getByTestId('filter-category').selectOption('人事');
