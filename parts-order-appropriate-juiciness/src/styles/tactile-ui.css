@@ -1,0 +1,166 @@
+:root {
+  --tactile-instant: 0ms;
+  --tactile-press: 80ms;
+  --tactile-fast: 120ms;
+  --tactile-base: 180ms;
+  --tactile-slow: 240ms;
+  --tactile-max: 300ms;
+  --tactile-loading-ms: 350ms;
+  --tactile-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --tactile-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --tactile-press-scale: 0.97;
+  --tactile-enter-y: 6px;
+  --tactile-step-x: 8px;
+  --tactile-nudge-x: 5px;
+  --tactile-focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #2563eb;
+  --tactile-shadow-raised: 0 1px 2px rgb(15 23 42 / 0.06), 0 4px 12px rgb(15 23 42 / 0.05);
+}
+
+.tactile-press {
+  transition:
+    transform var(--tactile-press) var(--tactile-ease-out),
+    background-color var(--tactile-fast) ease-out,
+    border-color var(--tactile-fast) ease-out,
+    color var(--tactile-fast) ease-out;
+}
+
+.tactile-press:active:not(:disabled) {
+  transform: scale(var(--tactile-press-scale));
+}
+
+.tactile-press:focus-visible,
+.tactile-focus:focus-visible {
+  outline: none;
+  box-shadow: var(--tactile-focus-ring);
+  transition: none;
+}
+
+.tactile-color {
+  transition:
+    background-color var(--tactile-fast) ease-out,
+    border-color var(--tactile-fast) ease-out,
+    color var(--tactile-fast) ease-out;
+}
+
+.tactile-nudge-target[data-nudge-hint='true'] {
+  border-color: #f59e0b;
+  background-color: rgb(255 251 235 / 0.3);
+}
+
+.tactile-nudge-active {
+  animation: tactile-nudge var(--tactile-slow) ease-out 1;
+}
+
+.tactile-hint {
+  animation: tactile-hint-in var(--tactile-fast) ease-out 1;
+}
+
+.tactile-progress-line {
+  transform-origin: left center;
+  transition: transform var(--tactile-base) var(--tactile-ease-in-out);
+}
+
+.tactile-step-current-enter {
+  animation: tactile-step-fade var(--tactile-base) var(--tactile-ease-out) 1;
+}
+
+.tactile-loading-bar {
+  transform-origin: left center;
+  animation: tactile-loading-bar var(--tactile-loading-ms) linear 1 forwards;
+}
+
+.tactile-check-in {
+  animation: tactile-check-in 150ms var(--tactile-ease-out) 1;
+}
+
+@keyframes tactile-nudge {
+  0% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(calc(var(--tactile-nudge-x) * -1));
+  }
+  40% {
+    transform: translateX(var(--tactile-nudge-x));
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes tactile-hint-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes tactile-step-fade {
+  from {
+    opacity: 0.75;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes tactile-loading-bar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes tactile-check-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tactile-press,
+  .tactile-color,
+  .tactile-progress-line {
+    transition: none;
+  }
+
+  .tactile-press:active:not(:disabled) {
+    transform: none;
+  }
+
+  .tactile-nudge-active,
+  .tactile-step-current-enter,
+  .tactile-check-in {
+    animation: none;
+  }
+
+  .tactile-nudge-target[data-nudge-hint='true'] {
+    border-color: #f59e0b;
+    box-shadow: 0 0 0 2px rgb(251 191 36 / 0.4);
+  }
+
+  .tactile-hint {
+    animation: tactile-hint-in var(--tactile-fast) ease-out 1;
+  }
+
+  .tactile-loading-bar {
+    animation: none;
+    transform: scaleX(1);
+    background-color: rgb(37 99 235 / 0.35);
+  }
+}
