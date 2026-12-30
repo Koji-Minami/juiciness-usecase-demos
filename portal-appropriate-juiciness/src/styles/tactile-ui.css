@@ -1,0 +1,305 @@
+:root {
+  /* 時間トークン（tactile-ui 正本準拠＋用途エイリアス） */
+  --ui-dur-instant: 0ms;
+  --ui-dur-press: 80ms;
+  --tactile-press: var(--ui-dur-press); /* 80ms: ボタン・タイル押下の軽い沈み込み */
+  --ui-dur-fast: 120ms; /* マイクロフィードバック（ホバー色、カットイン登場） */
+  --ui-dur-base: 180ms; /* 150〜200ms 帯の基準（カルーセル・詳細入室・緊急バナー入場） */
+  --ui-dur-slow: 240ms; /* 上限 250ms 未満の補助枠（基本は base 180ms を使用） */
+  --ui-dur-max: 300ms; /* 通常遷移の絶対天井（本アプリ通常遷移は <=200ms 運用） */
+  --ui-dur-fade: 120ms; /* reduced-motion 時の代替 opacity フェード */
+  --ui-dur-cutin: 350ms; /* 意図的な擬似ローディング専用枠（300〜400ms） */
+
+  /* イージング（バウンド・オーバーシュート禁止） */
+  --ui-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ui-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* 手触り・面トークン（ライトモード固定） */
+  --ui-press-scale: 0.97;
+  --ui-surface: #ffffff;
+  --ui-surface-subtle: #f8fafc;
+  --ui-surface-hover: #f1f5f9;
+  --ui-surface-active: #e2e8f0;
+  --ui-border: #e2e8f0;
+  --ui-border-strong: #cbd5e1;
+  --ui-focus-ring: #2563eb;
+  --ui-shadow-rest: 0 1px 2px rgb(15 23 42 / 0.06);
+  --ui-shadow-lift: 0 4px 12px rgb(15 23 42 / 0.08);
+
+  /* カルーセル方向スライド量。レビュー nit の 16px / 8px は 16px に統一する */
+  --ui-carousel-shift: 16px;
+}
+
+.ui-press {
+  transition:
+    transform var(--tactile-press) var(--ui-ease-out),
+    background-color var(--tactile-press) var(--ui-ease-out),
+    border-color var(--ui-dur-fast) var(--ui-ease-out),
+    box-shadow var(--ui-dur-fast) var(--ui-ease-out);
+}
+
+.ui-press:active:not(:disabled) {
+  transform: scale(var(--ui-press-scale));
+}
+
+:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 2px;
+  transition: none;
+}
+
+.ui-no-motion,
+.ui-no-motion:focus,
+.ui-no-motion:focus-visible {
+  transition: none;
+  transform: none;
+}
+
+.ui-status {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes urgent-banner-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.urgent-banner-enter {
+  animation: urgent-banner-enter var(--ui-dur-base) var(--ui-ease-out) 1 both;
+}
+
+@keyframes carousel-slide-next {
+  from {
+    opacity: 0;
+    transform: translateX(var(--ui-carousel-shift));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes carousel-slide-prev {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--ui-carousel-shift) * -1));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes carousel-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.carousel-slide-next {
+  animation: carousel-slide-next var(--ui-dur-base) var(--ui-ease-out) 1 both;
+}
+
+.carousel-slide-prev {
+  animation: carousel-slide-prev var(--ui-dur-base) var(--ui-ease-out) 1 both;
+}
+
+@keyframes shortcut-cutin-backdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes shortcut-cutin-card {
+  from {
+    opacity: 0;
+    transform: scale(0.98) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes shortcut-progress-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.shortcut-cutin-backdrop {
+  animation: shortcut-cutin-backdrop var(--ui-dur-fast) ease-out 1 both;
+}
+
+.shortcut-cutin-card {
+  /* キャンセルボタンのヒット領域を起動直後から安定させるため、カード枠は動かさない */
+  animation: shortcut-cutin-backdrop var(--ui-dur-fast) ease-out 1 both;
+}
+
+.shortcut-cutin-motion {
+  animation: shortcut-cutin-card var(--ui-dur-fast) var(--ui-ease-out) 1 both;
+}
+
+.shortcut-progress-fill {
+  transform-origin: left center;
+  animation: shortcut-progress-fill var(--ui-dur-cutin) linear 1 forwards;
+}
+
+@keyframes detail-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.detail-enter {
+  animation: detail-enter var(--ui-dur-base) var(--ui-ease-out) 1 both;
+}
+
+@keyframes read-label-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.read-label-enter {
+  animation: read-label-enter var(--ui-dur-base) var(--ui-ease-out) 1 both;
+}
+
+@keyframes modal-enter-backdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-enter-card {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modal-enter-backdrop {
+  animation: modal-enter-backdrop 150ms var(--ui-ease-out) 1 both;
+}
+
+.modal-enter-card {
+  animation: modal-enter-card 150ms var(--ui-ease-out) 1 both;
+}
+
+@keyframes list-refresh {
+  from {
+    opacity: 0.72;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.list-refresh {
+  animation: list-refresh 150ms var(--ui-ease-out) 1 both;
+}
+
+.shortcut-tile {
+  transition:
+    transform var(--ui-dur-fast) var(--ui-ease-out),
+    border-color var(--ui-dur-fast) var(--ui-ease-out),
+    box-shadow var(--ui-dur-fast) var(--ui-ease-out),
+    background-color var(--tactile-press) var(--ui-ease-out);
+}
+
+.shortcut-tile:hover {
+  transform: translateY(-2px);
+}
+
+.shortcut-tile:active:not(:disabled) {
+  transform: scale(var(--ui-press-scale));
+  transition-duration: var(--tactile-press);
+}
+
+.urgent-banner-link .urgent-banner-arrow {
+  display: inline-block;
+  transition: transform var(--ui-dur-fast) var(--ui-ease-out);
+}
+
+.urgent-banner-link:hover .urgent-banner-arrow {
+  transform: translateX(2px);
+}
+
+.back-to-list-arrow {
+  display: inline-block;
+  transition: transform var(--ui-dur-fast) var(--ui-ease-out);
+}
+
+.back-to-list:hover .back-to-list-arrow {
+  transform: translateX(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-press:active:not(:disabled) {
+    transform: none;
+    background-color: var(--ui-surface-active);
+  }
+
+  .urgent-banner-enter,
+  .carousel-slide-next,
+  .carousel-slide-prev,
+  .detail-enter,
+  .modal-enter-card,
+  .shortcut-cutin-card,
+  .shortcut-cutin-motion {
+    animation: carousel-fade-in var(--ui-dur-fade) var(--ui-ease-out) 1 both;
+    transform: none;
+  }
+
+  .shortcut-progress-fill {
+    animation: none;
+    transform: scaleX(1);
+  }
+
+  .shortcut-tile:hover,
+  .shortcut-tile:active:not(:disabled) {
+    transform: none;
+  }
+
+  .urgent-banner-link:hover .urgent-banner-arrow,
+  .back-to-list:hover .back-to-list-arrow {
+    transform: none;
+  }
+
+  .list-refresh,
+  .read-label-enter,
+  .modal-enter-backdrop,
+  .shortcut-cutin-backdrop {
+    animation: carousel-fade-in var(--ui-dur-fade) var(--ui-ease-out) 1 both;
+  }
+}

@@ -39,7 +39,7 @@ UI **Juiciness**（操作の気持ちよさ・リッチさ）の3方向比較実
 | `portal-shared/` | 共通初期データ（記事・型・会社要約の正本） |
 | `portal-baseline/` | 通常版 |
 | `portal-max-juiciness/` | Max 版（悪いジューシーさの標本） |
-| `portal-appropriate-juiciness/` | **未作成** |
+| `portal-appropriate-juiciness/` | Appropriate 版（baseline から派生） |
 
 `portal-shared/data/portalCarouselFeatured.ts` は baseline 固有のカルーセル掲載定義。Max 版は `carouselConfig.ts` を独自に持つ。
 
@@ -62,6 +62,7 @@ UI **Juiciness**（操作の気持ちよさ・リッチさ）の3方向比較実
 | `parts-order-appropriate-juiciness` | 5175 |
 | `portal-baseline` | 5176 |
 | `portal-max-juiciness` | 5177 |
+| `portal-appropriate-juiciness` | 5178 |
 
 `vite.config.ts` で `server.port` を指定し、同時起動できるようにします。
 

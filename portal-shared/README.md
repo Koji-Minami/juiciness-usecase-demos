@@ -1,6 +1,6 @@
 # portal-shared
 
-社内ポータル（`portal-baseline` / `portal-max-juiciness`）の **共通初期データ**置き場。派生時に次を各アプリの `src/` へコピーして利用する。
+社内ポータル（`portal-baseline` / `portal-max-juiciness` / `portal-appropriate-juiciness`）の **共通初期データ**置き場。派生時に次を各アプリの `src/` へコピーして利用する。
 
 ## 正本（両アプリで同一内容にする）
 
