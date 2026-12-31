@@ -4,11 +4,13 @@ import { InlineCompletionBanner, readCompletionNotice } from '../components/ui/I
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { useOrders } from '../context/OrderContext';
 import { useLocale } from '../i18n/LocaleProvider';
+import { useClickableRow } from '../lib/ui/clickableRow';
 import { calculateTotals } from '../utils/totals';
+import type { PurchaseOrder } from '../types/order';
 
 export function InspectionListPage() {
   const { orders } = useOrders();
-  const { t, label, formatDate, formatYen } = useLocale();
+  const { t, formatYen } = useLocale();
   const location = useLocation();
   const [query, setQuery] = useState('');
   const [notice, setNotice] = useState<string | null>(() => readCompletionNotice(location.state));
@@ -82,36 +84,48 @@ export function InspectionListPage() {
                 </td>
               </tr>
             )}
-            {pending.map((order) => {
-              const { totalInclTax: lineTotal } = calculateTotals(order.lineItems);
-              return (
-                <tr key={order.id} className="tactile-color hover:bg-slate-50">
-                  <td className="px-3 py-2 font-medium text-slate-900">{order.applicationNumber}</td>
-                  <td className="px-3 py-2">
-                    <StatusBadge status={order.status} />
-                  </td>
-                  <td className="max-w-xs px-3 py-2">
-                    <p className="line-clamp-2 font-medium text-slate-900">{order.title}</p>
-                  </td>
-                  <td className="px-3 py-2 text-slate-700">{order.supplierName}</td>
-                  <td className="px-3 py-2 text-slate-700">{label(order.deliveryLocation)}</td>
-                  <td className="px-3 py-2 text-right font-medium tabular-nums text-slate-900">{formatYen(lineTotal)}</td>
-                  <td className="px-3 py-2 whitespace-nowrap text-slate-700">{formatDate(order.desiredDeliveryDate)}</td>
-                  <td className="px-3 py-2">
-                    <Link
-                      to={`/inspection/${order.id}`}
-                      className="tactile-press rounded border border-sky-700 bg-sky-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-800"
-                      data-testid={`open-inspection-${order.applicationNumber}`}
-                    >
-                      {t('inspect.open')}
-                    </Link>
-                  </td>
-                </tr>
-              );
-            })}
+            {pending.map((order) => (
+              <InspectionListRow key={order.id} order={order} />
+            ))}
           </tbody>
         </table>
       </div>
     </div>
+  );
+}
+
+function InspectionListRow({ order }: { order: PurchaseOrder }) {
+  const { t, label, formatDate, formatYen } = useLocale();
+  const rowOpen = useClickableRow(`/inspection/${order.id}`);
+  const { totalInclTax: lineTotal } = calculateTotals(order.lineItems);
+
+  return (
+    <tr
+      className="tactile-color tactile-row-open"
+      data-testid={`inspection-row-${order.applicationNumber}`}
+      {...rowOpen}
+    >
+      <td className="px-3 py-2 font-medium text-slate-900">{order.applicationNumber}</td>
+      <td className="px-3 py-2">
+        <StatusBadge status={order.status} />
+      </td>
+      <td className="max-w-xs px-3 py-2">
+        <p className="line-clamp-2 font-medium text-slate-900">{order.title}</p>
+      </td>
+      <td className="px-3 py-2 text-slate-700">{order.supplierName}</td>
+      <td className="px-3 py-2 text-slate-700">{label(order.deliveryLocation)}</td>
+      <td className="px-3 py-2 text-right font-medium tabular-nums text-slate-900">{formatYen(lineTotal)}</td>
+      <td className="px-3 py-2 whitespace-nowrap text-slate-700">{formatDate(order.desiredDeliveryDate)}</td>
+      <td className="px-3 py-2">
+        <Link
+          to={`/inspection/${order.id}`}
+          className="tactile-press relative z-10 rounded border border-sky-700 bg-sky-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-800"
+          data-testid={`open-inspection-${order.applicationNumber}`}
+          onClick={(event) => event.stopPropagation()}
+        >
+          {t('inspect.open')}
+        </Link>
+      </td>
+    </tr>
   );
 }

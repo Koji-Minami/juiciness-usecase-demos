@@ -100,4 +100,48 @@ test.describe('Appropriate Juiciness 固有演出', () => {
     await expect(page.getByTestId('reject-reason-input')).toBeFocused();
     await expect(page.getByTestId('rejection-banner')).toHaveCount(0);
   });
+
+  test('発注一覧は行全体クリックと Enter で詳細を開ける', async ({ page }) => {
+    await page.goto('/');
+    const row = page.getByTestId('order-row-PO-2026-0168');
+    await expect(row).toHaveCSS('cursor', 'pointer');
+    await expect(row).toHaveAttribute('tabindex', '0');
+
+    await row.getByText('光電センサ・近接スイッチ保全予備品').click();
+    await expect(page).toHaveURL(/\/orders\/ord-003$/);
+    await expect(page.getByTestId('approver-simulation')).toBeVisible();
+
+    await page.goto('/');
+    const enterRow = page.getByTestId('order-row-PO-2026-0168');
+    await enterRow.focus();
+    await expect(enterRow).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/orders\/ord-003$/);
+    await expect(page.getByTestId('approver-simulation')).toBeVisible();
+
+    await page.goto('/');
+    await page.getByRole('link', { name: 'PO-2026-0168' }).click();
+    await expect(page).toHaveURL(/\/orders\/ord-003$/);
+    await expect(page.getByTestId('approver-simulation')).toHaveCount(1);
+  });
+
+  test('検収一覧は行クリックで開き、操作ボタンは二重遷移しない', async ({ page }) => {
+    await page.goto('/inspection');
+    const row = page.getByTestId('inspection-row-PO-2026-0118');
+    await expect(row).toHaveCSS('cursor', 'pointer');
+    await row.getByText('ボールねじユニット・リニアガイド').click();
+    await expect(page).toHaveURL(/\/inspection\/ord-005$/);
+    await expect(page.getByTestId('inspection-detail-page')).toBeVisible();
+
+    await page.goto('/inspection');
+    const enterRow = page.getByTestId('inspection-row-PO-2026-0118');
+    await enterRow.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/inspection\/ord-005$/);
+
+    await page.goto('/inspection');
+    await page.getByTestId('open-inspection-PO-2026-0118').click();
+    await expect(page).toHaveURL(/\/inspection\/ord-005$/);
+    await expect(page.getByTestId('inspection-detail-page')).toHaveCount(1);
+  });
 });

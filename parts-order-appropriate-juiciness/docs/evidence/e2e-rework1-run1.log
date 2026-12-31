@@ -1,0 +1,17 @@
+
+Running 10 tests using 1 worker
+
+(node:8405) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium] › e2e/appropriate.spec.ts:19:3 › Appropriate Juiciness 固有演出 › 未入力揺らし 案A: blur スキップ時 1 回＋アンチスパム (510ms)
+  ✓   2 [chromium] › e2e/appropriate.spec.ts:38:3 › Appropriate Juiciness 固有演出 › 未入力揺らし 案B: Next ホバー・フォーカス時 1 回先回り (1.0s)
+  ✓   3 [chromium] › e2e/appropriate.spec.ts:56:3 › Appropriate Juiciness 固有演出 › Now Loading カットイン 350ms＋静かな完了チェック＋紙吹雪ゼロ (1.2s)
+  ✓   4 [chromium] › e2e/appropriate.spec.ts:71:3 › Appropriate Juiciness 固有演出 › 全画面 無限アニメ 0 件・prefers-reduced-motion 準拠 (7.1s)
+  ✓   5 [chromium] › e2e/appropriate.spec.ts:96:3 › Appropriate Juiciness 固有演出 › 差し戻し理由未入力は role=alert のインライン表示 (371ms)
+  ✓   6 [chromium] › e2e/appropriate.spec.ts:104:3 › Appropriate Juiciness 固有演出 › 発注一覧は行全体クリックと Enter で詳細を開ける (741ms)
+  ✓   7 [chromium] › e2e/appropriate.spec.ts:128:3 › Appropriate Juiciness 固有演出 › 検収一覧は行クリックで開き、操作ボタンは二重遷移しない (705ms)
+  ✓   8 [chromium] › e2e/workflow.spec.ts:15:3 › 製造業 部品発注システム › 一覧表示・5ステップ申請・承認シミュレーション (3.8s)
+  ✓   9 [chromium] › e2e/workflow.spec.ts:78:3 › 製造業 部品発注システム › 検収待ち一覧から検収確定 (1.4s)
+  ✓  10 [chromium] › e2e/workflow.spec.ts:87:3 › 製造業 部品発注システム › 差し戻しシミュレーション (1.5s)
+
+  10 passed (18.9s)

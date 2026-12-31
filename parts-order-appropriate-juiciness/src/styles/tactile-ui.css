@@ -42,6 +42,20 @@
     color var(--tactile-fast) ease-out;
 }
 
+.tactile-row-open {
+  cursor: pointer;
+}
+
+.tactile-row-open:hover,
+.tactile-row-open:focus-visible {
+  background-color: #e0f2fe;
+}
+
+.tactile-row-open:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px #2563eb;
+}
+
 .tactile-nudge-target[data-nudge-hint='true'] {
   border-color: #f59e0b;
   background-color: rgb(255 251 235 / 0.3);
@@ -135,6 +149,7 @@
 @media (prefers-reduced-motion: reduce) {
   .tactile-press,
   .tactile-color,
+  .tactile-row-open,
   .tactile-progress-line {
     transition: none;
   }

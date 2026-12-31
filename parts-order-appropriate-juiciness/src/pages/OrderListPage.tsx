@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { useOrders } from '../context/OrderContext';
 import { useLocale } from '../i18n/LocaleProvider';
+import { useClickableRow } from '../lib/ui/clickableRow';
 import type { OrderStatus, PurchaseOrder } from '../types/order';
 import { STATUS_FILTER_TABS } from '../types/order';
 import { employeeName, getCurrentApprovalStep } from '../utils/approvalRoute';
@@ -112,7 +113,7 @@ function ListSummaryBar({ count, total }: { count: number; total: number }) {
 }
 
 function OrderListTable({ filtered }: { filtered: PurchaseOrder[] }) {
-  const { t, label, formatRole, formatYen, formatDate } = useLocale();
+  const { t } = useLocale();
   return (
     <div className="overflow-x-auto rounded border border-slate-200 bg-white shadow-sm">
       <table className="min-w-full divide-y divide-slate-200 text-sm" data-testid="order-list-table">
@@ -136,40 +137,53 @@ function OrderListTable({ filtered }: { filtered: PurchaseOrder[] }) {
               </td>
             </tr>
           )}
-          {filtered.map((order) => {
-            const { totalInclTax } = calculateTotals(order.lineItems);
-            const mainPart = order.lineItems[0]?.name ?? '—';
-            const current = getCurrentApprovalStep(order.approvalSteps);
-            const stepLabel = current
-              ? formatRole(current.role, employeeName(current.approverEmployeeId))
-              : '—';
-            return (
-              <tr key={order.id} className="tactile-color hover:bg-slate-50">
-                <td className="px-3 py-2 whitespace-nowrap">
-                  <Link to={`/orders/${order.id}`} className="font-medium text-blue-700 hover:underline">
-                    {order.applicationNumber}
-                  </Link>
-                </td>
-                <td className="px-3 py-2">
-                  <StatusBadge status={order.status} />
-                </td>
-                <td className="max-w-xs px-3 py-2">
-                  <p className="line-clamp-1 font-medium text-slate-900">{order.title}</p>
-                  <p className="line-clamp-1 text-xs text-slate-500">{mainPart}</p>
-                </td>
-                <td className="px-3 py-2 text-slate-700">{order.supplierName}</td>
-                <td className="px-3 py-2 text-slate-700">{label(order.deliveryLocation)}</td>
-                <td className="px-3 py-2 text-right font-medium tabular-nums text-slate-900">{formatYen(totalInclTax)}</td>
-                <td className="px-3 py-2 text-slate-700">{stepLabel}</td>
-                <td className="px-3 py-2 text-xs whitespace-nowrap text-slate-600">
-                  <p>{t('list.due')} {formatDate(order.desiredDeliveryDate)}</p>
-                  <p className="text-slate-500">{t('list.updated')} {formatDate(order.updatedAt)}</p>
-                </td>
-              </tr>
-            );
-          })}
+          {filtered.map((order) => (
+            <OrderListRow key={order.id} order={order} />
+          ))}
         </tbody>
       </table>
     </div>
+  );
+}
+
+function OrderListRow({ order }: { order: PurchaseOrder }) {
+  const { t, label, formatRole, formatYen, formatDate } = useLocale();
+  const rowOpen = useClickableRow(`/orders/${order.id}`);
+  const { totalInclTax } = calculateTotals(order.lineItems);
+  const mainPart = order.lineItems[0]?.name ?? '—';
+  const current = getCurrentApprovalStep(order.approvalSteps);
+  const stepLabel = current ? formatRole(current.role, employeeName(current.approverEmployeeId)) : '—';
+
+  return (
+    <tr
+      className="tactile-color tactile-row-open"
+      data-testid={`order-row-${order.applicationNumber}`}
+      {...rowOpen}
+    >
+      <td className="px-3 py-2 whitespace-nowrap">
+        <Link to={`/orders/${order.id}`} className="font-medium text-blue-700 hover:underline">
+          {order.applicationNumber}
+        </Link>
+      </td>
+      <td className="px-3 py-2">
+        <StatusBadge status={order.status} />
+      </td>
+      <td className="max-w-xs px-3 py-2">
+        <p className="line-clamp-1 font-medium text-slate-900">{order.title}</p>
+        <p className="line-clamp-1 text-xs text-slate-500">{mainPart}</p>
+      </td>
+      <td className="px-3 py-2 text-slate-700">{order.supplierName}</td>
+      <td className="px-3 py-2 text-slate-700">{label(order.deliveryLocation)}</td>
+      <td className="px-3 py-2 text-right font-medium tabular-nums text-slate-900">{formatYen(totalInclTax)}</td>
+      <td className="px-3 py-2 text-slate-700">{stepLabel}</td>
+      <td className="px-3 py-2 text-xs whitespace-nowrap text-slate-600">
+        <p>
+          {t('list.due')} {formatDate(order.desiredDeliveryDate)}
+        </p>
+        <p className="text-slate-500">
+          {t('list.updated')} {formatDate(order.updatedAt)}
+        </p>
+      </td>
+    </tr>
   );
 }
