@@ -227,6 +227,73 @@ test.describe('社内ポータル（Appropriate Juiciness）', () => {
     }
   });
 
+  test('お知らせ行全体のクリックと Enter で詳細を開ける', async ({ page }) => {
+    const row = page.getByTestId(`article-row-${HEALTH_CHECK_ID}`);
+    await row.scrollIntoViewIfNeeded();
+    const link = page.getByTestId(`article-link-${HEALTH_CHECK_ID}`);
+    await expect(link).toHaveCSS('cursor', 'pointer');
+    const box = await row.boundingBox();
+    expect(box).toBeTruthy();
+    await row.click({ position: { x: box!.width - 12, y: box!.height / 2 } });
+    await expect(page.getByTestId('article-detail-page')).toBeVisible();
+    await expect(page.getByTestId('article-title')).toBeVisible();
+
+    await page.getByTestId('back-to-list').click();
+    const taxLink = page.getByTestId(`article-link-${YEAR_END_TAX_ID}`);
+    await taxLink.focus();
+    await expect(taxLink).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('article-detail-page')).toBeVisible();
+    await expect(page.getByTestId('article-title')).toContainText('年末調整');
+  });
+
+  test('カルーセル面全体のクリックと Enter で詳細を開け、操作ボタンは遷移しない', async ({ page }) => {
+    const carouselLink = page.getByTestId(`carousel-link-${URGENT_ID}`);
+    await expect(carouselLink).toHaveCSS('cursor', 'pointer');
+    const image = page.getByTestId(`carousel-image-${URGENT_ID}`);
+    await image.click({ position: { x: 80, y: 40 } });
+    await expect(page.getByTestId('article-detail-page')).toBeVisible();
+    await expect(page.getByTestId('article-title')).toHaveText(
+      '基幹業務システム停止のお知らせ（受発注・在庫照会）',
+    );
+
+    await page.getByTestId('back-to-list').click();
+    await Promise.all([
+      page.waitForEvent('dialog').then((d) => d.accept()),
+      page.getByTestId('reset-demo-data').click(),
+    ]);
+    await page.waitForURL('/');
+
+    await carouselLink.focus();
+    await expect(carouselLink).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('article-detail-page')).toBeVisible();
+
+    await page.getByTestId('back-to-list').click();
+    await page.getByTestId('carousel-next').click();
+    await expect(page.getByTestId('carousel-slide-1')).toHaveAttribute('data-active', 'true');
+    await expect(page.getByTestId('article-list-page')).toBeVisible();
+    await expect(page.getByTestId('article-detail-page')).toHaveCount(0);
+
+    await page.getByTestId('carousel-dot-0').click();
+    await expect(page.getByTestId('carousel-slide-0')).toHaveAttribute('data-active', 'true');
+    await expect(page.getByTestId('article-detail-page')).toHaveCount(0);
+  });
+
+  test('カルーセルのスワイプはスライドだけ切り替え、記事詳細へは進まない', async ({ page }) => {
+    const frame = page.getByTestId('carousel-frame');
+    const box = await frame.boundingBox();
+    expect(box).toBeTruthy();
+    const y = box!.y + box!.height / 2;
+    await page.mouse.move(box!.x + box!.width * 0.7, y);
+    await page.mouse.down();
+    await page.mouse.move(box!.x + box!.width * 0.3, y, { steps: 8 });
+    await page.mouse.up();
+    await expect(page.getByTestId('carousel-slide-1')).toHaveAttribute('data-active', 'true');
+    await expect(page.getByTestId('article-list-page')).toBeVisible();
+    await expect(page.getByTestId('article-detail-page')).toHaveCount(0);
+  });
+
   test('prefers-reduced-motion ではカルーセル自動切替が止まり操作は完了する', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.reload();

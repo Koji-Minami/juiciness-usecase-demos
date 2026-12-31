@@ -57,7 +57,7 @@ export function AppShortcutGrid() {
           <li key={item.id}>
             <button
               type="button"
-              className="shortcut-tile flex h-full min-h-[88px] w-full flex-col items-center justify-center rounded-lg border border-slate-200 bg-white px-2 py-4 text-center shadow-(--ui-shadow-rest) hover:border-slate-300 hover:shadow-(--ui-shadow-lift)"
+              className="shortcut-tile flex h-full min-h-[88px] w-full cursor-pointer flex-col items-center justify-center rounded-lg border border-slate-200 bg-white px-2 py-4 text-center shadow-(--ui-shadow-rest) hover:border-slate-300 hover:shadow-(--ui-shadow-lift)"
               data-testid={`shortcut-tile-${item.id}`}
               onClick={() => startLaunch(item.id)}
             >

@@ -246,6 +246,11 @@
   transition-duration: var(--tactile-press);
 }
 
+.carousel-slide-hit:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: -4px;
+}
+
 .urgent-banner-link .urgent-banner-arrow {
   display: inline-block;
   transition: transform var(--ui-dur-fast) var(--ui-ease-out);

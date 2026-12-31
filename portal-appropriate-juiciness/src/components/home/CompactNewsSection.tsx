@@ -127,8 +127,9 @@ export function CompactNewsSection() {
             >
               <Link
                 to={`/articles/${article.id}`}
-                className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 transition-colors duration-[120ms]"
+                className="flex w-full cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 transition-colors duration-[120ms] hover:bg-slate-100 focus-visible:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-slate-400"
                 data-testid={`article-link-${article.id}`}
+                aria-label={`${article.title} の詳細を開く`}
               >
                 {!read && (
                   <span

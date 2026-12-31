@@ -1,8 +1,2 @@
-=== diff portal-shared vs appropriate ===
-portalArticle.ts: 0
-initialPortalArticles.ts: 0
-portalCompanyProfile.ts: 0
-=== carousel featured vs baseline ===
-portalCarouselFeatured.ts: 0
-=== appShortcuts vs baseline ===
-appShortcuts.ts: 0
+=== shared canonical diff ===
+(empty diff means 0)

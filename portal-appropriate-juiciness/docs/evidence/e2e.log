@@ -3,19 +3,22 @@
 > playwright test
 
 
-Running 10 tests using 1 worker
+Running 13 tests using 1 worker
 
-(node:7500) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:10362) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓   1 [chromium] › e2e/portal.spec.ts:27:3 › 社内ポータル（Appropriate Juiciness） › トップ（カルーセル・ショートカット・ニュース）と検索・既読永続化 (4.6s)
-  ✓   2 [chromium] › e2e/portal.spec.ts:99:3 › 社内ポータル（Appropriate Juiciness） › S1 緊急バナーから詳細へ到達し、既読後もコンパクト帯が残る (1.7s)
-  ✓   3 [chromium] › e2e/portal.spec.ts:118:3 › 社内ポータル（Appropriate Juiciness） › S1-scroll 1200px スクロール後も sticky バナーが画面内に残る (1.7s)
-  ✓   4 [chromium] › e2e/portal.spec.ts:126:3 › 社内ポータル（Appropriate Juiciness） › S2 一覧の緊急行は隣行と視覚的に区別できる (1.3s)
-  ✓   5 [chromium] › e2e/portal.spec.ts:146:3 › 社内ポータル（Appropriate Juiciness） › S3 キーワード検索3種から詳細へ到達できる (2.3s)
-  ✓   6 [chromium] › e2e/portal.spec.ts:162:3 › 社内ポータル（Appropriate Juiciness） › S4 カテゴリ人事で4件表示 (835ms)
-  ✓   7 [chromium] › e2e/portal.spec.ts:167:3 › 社内ポータル（Appropriate Juiciness） › S5 既読永続化とデモ初期化（機能完了まで。入室アニメ完了待ちは含めない） (1.6s)
-  ✓   8 [chromium] › e2e/portal.spec.ts:185:3 › 社内ポータル（Appropriate Juiciness） › S6 ショートカット起動の即時受付・擬似ロード完了・割り込みキャンセル (3.1s)
-  ✓   9 [chromium] › e2e/portal.spec.ts:210:3 › 社内ポータル（Appropriate Juiciness） › 全8ショートカットを通常クリックできる (7.4s)
-  ✓  10 [chromium] › e2e/portal.spec.ts:230:3 › 社内ポータル（Appropriate Juiciness） › prefers-reduced-motion ではカルーセル自動切替が止まり操作は完了する (9.4s)
+  ✓   1 [chromium] › e2e/portal.spec.ts:27:3 › 社内ポータル（Appropriate Juiciness） › トップ（カルーセル・ショートカット・ニュース）と検索・既読永続化 (1.9s)
+  ✓   2 [chromium] › e2e/portal.spec.ts:99:3 › 社内ポータル（Appropriate Juiciness） › S1 緊急バナーから詳細へ到達し、既読後もコンパクト帯が残る (800ms)
+  ✓   3 [chromium] › e2e/portal.spec.ts:118:3 › 社内ポータル（Appropriate Juiciness） › S1-scroll 1200px スクロール後も sticky バナーが画面内に残る (506ms)
+  ✓   4 [chromium] › e2e/portal.spec.ts:126:3 › 社内ポータル（Appropriate Juiciness） › S2 一覧の緊急行は隣行と視覚的に区別できる (325ms)
+  ✓   5 [chromium] › e2e/portal.spec.ts:146:3 › 社内ポータル（Appropriate Juiciness） › S3 キーワード検索3種から詳細へ到達できる (541ms)
+  ✓   6 [chromium] › e2e/portal.spec.ts:162:3 › 社内ポータル（Appropriate Juiciness） › S4 カテゴリ人事で4件表示 (195ms)
+  ✓   7 [chromium] › e2e/portal.spec.ts:167:3 › 社内ポータル（Appropriate Juiciness） › S5 既読永続化とデモ初期化（機能完了まで。入室アニメ完了待ちは含めない） (701ms)
+  ✓   8 [chromium] › e2e/portal.spec.ts:185:3 › 社内ポータル（Appropriate Juiciness） › S6 ショートカット起動の即時受付・擬似ロード完了・割り込みキャンセル (2.2s)
+  ✓   9 [chromium] › e2e/portal.spec.ts:210:3 › 社内ポータル（Appropriate Juiciness） › 全8ショートカットを通常クリックできる (7.1s)
+  ✓  10 [chromium] › e2e/portal.spec.ts:230:3 › 社内ポータル（Appropriate Juiciness） › お知らせ行全体のクリックと Enter で詳細を開ける (650ms)
+  ✓  11 [chromium] › e2e/portal.spec.ts:250:3 › 社内ポータル（Appropriate Juiciness） › カルーセル面全体のクリックと Enter で詳細を開け、操作ボタンは遷移しない (793ms)
+  ✓  12 [chromium] › e2e/portal.spec.ts:283:3 › 社内ポータル（Appropriate Juiciness） › カルーセルのスワイプはスライドだけ切り替え、記事詳細へは進まない (365ms)
+  ✓  13 [chromium] › e2e/portal.spec.ts:297:3 › 社内ポータル（Appropriate Juiciness） › prefers-reduced-motion ではカルーセル自動切替が止まり操作は完了する (8.2s)
 
-  10 passed (39.7s)
+  13 passed (26.8s)
