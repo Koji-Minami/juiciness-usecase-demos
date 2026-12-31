@@ -86,7 +86,7 @@ Max 版はこのファイルを使いません。緊急記事 `pa-2026-021` を�
 |-------------|-----|------|
 | [`parts-order-baseline/`](./parts-order-baseline/) | 通常版 | 実装済み |
 | [`parts-order-max-juiciness/`](./parts-order-max-juiciness/) | Max Juiciness | 実装済み（baseline から派生） |
-| `parts-order-appropriate-juiciness/` | Appropriate Juiciness | **未作成**（baseline から派生） |
+| [`parts-order-appropriate-juiciness/`](./parts-order-appropriate-juiciness/) | Appropriate Juiciness | 実装済み（baseline から派生） |
 
 ```bash
 cd parts-order-baseline   # または各バリアントディレクトリ
@@ -94,7 +94,7 @@ npm install
 npm run dev
 ```
 
-複数版を同時に動かすときは、推奨ポート（部品発注: 5173〜5175、ポータル: 5176〜5177）を使います。
+複数版を同時に動かすときは、推奨ポート（部品発注: 5173〜5175、ポータル: 5176〜5177）を使います。Appropriate 版の e2e preview は `4175` を使い、baseline / max の `4173` と分けています。
 
 ## リポジトリの目的（実験）
 

@@ -1,0 +1,17 @@
+$ npm ci && npm run build
+npm ci: added 60 packages, found 0 vulnerabilities
+
+
+> parts-order-appropriate-juiciness@0.0.0 build
+> tsc -b && vite build
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 461 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.60 kB │ gzip:   0.43 kB
+dist/assets/index-CPslhTDC.css   28.63 kB │ gzip:   6.56 kB
+dist/assets/index-OQz_xuYl.js   490.03 kB │ gzip: 148.55 kB
+
+✓ built in 447ms

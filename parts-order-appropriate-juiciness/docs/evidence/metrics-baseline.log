@@ -1,0 +1,93 @@
+{
+  "measuredAt": "2026-12-30T02:57:01.889Z",
+  "baseURL": "http://127.0.0.1:4173",
+  "viewport": "1280x800",
+  "locale": "ja-JP",
+  "colorScheme": "dark",
+  "method": "click capture performance.now() から対象ノード attached / visible まで",
+  "runs": [
+    {
+      "listToDetailDom": 169,
+      "listToDetailVisible": 201,
+      "step1to2Dom": 92,
+      "step1to2Visible": 112,
+      "cutinVisible": 63,
+      "approveDone": 74,
+      "infinite": {
+        "list": 0,
+        "detail": 0,
+        "wizard": 0,
+        "cutin": 0,
+        "inspection": 0
+      }
+    },
+    {
+      "listToDetailDom": 147,
+      "listToDetailVisible": 168,
+      "step1to2Dom": 93,
+      "step1to2Visible": 107,
+      "cutinVisible": 43,
+      "approveDone": 56,
+      "infinite": {
+        "list": 0,
+        "detail": 0,
+        "wizard": 0,
+        "cutin": 0,
+        "inspection": 0
+      }
+    },
+    {
+      "listToDetailDom": 136,
+      "listToDetailVisible": 152,
+      "step1to2Dom": 142,
+      "step1to2Visible": 175,
+      "cutinVisible": 87,
+      "approveDone": 128,
+      "infinite": {
+        "list": 0,
+        "detail": 0,
+        "wizard": 0,
+        "cutin": 0,
+        "inspection": 0
+      }
+    },
+    {
+      "listToDetailDom": 132,
+      "listToDetailVisible": 160,
+      "step1to2Dom": 216,
+      "step1to2Visible": 242,
+      "cutinVisible": 250,
+      "approveDone": 337,
+      "infinite": {
+        "list": 0,
+        "detail": 0,
+        "wizard": 0,
+        "cutin": 0,
+        "inspection": 0
+      }
+    },
+    {
+      "listToDetailDom": 129,
+      "listToDetailVisible": 152,
+      "step1to2Dom": 114,
+      "step1to2Visible": 133,
+      "cutinVisible": 53,
+      "approveDone": 68,
+      "infinite": {
+        "list": 0,
+        "detail": 0,
+        "wizard": 0,
+        "cutin": 0,
+        "inspection": 0
+      }
+    }
+  ],
+  "median": {
+    "listToDetailDom": 136,
+    "listToDetailVisible": 160,
+    "step1to2Dom": 114,
+    "step1to2Visible": 133,
+    "cutinVisible": 63,
+    "approveDone": 74
+  }
+}

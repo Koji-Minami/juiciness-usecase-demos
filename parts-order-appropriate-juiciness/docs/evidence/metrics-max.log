@@ -1,0 +1,93 @@
+{
+  "measuredAt": "2026-12-30T02:57:44.474Z",
+  "baseURL": "http://127.0.0.1:4174",
+  "viewport": "1280x800",
+  "locale": "ja-JP",
+  "colorScheme": "dark",
+  "method": "click capture performance.now() から対象ノード attached / visible まで",
+  "runs": [
+    {
+      "listToDetailDom": 1040,
+      "listToDetailVisible": 1126,
+      "step1to2Dom": 1313,
+      "step1to2Visible": 1465,
+      "cutinVisible": 618,
+      "approveDone": 780,
+      "infinite": {
+        "list": 15,
+        "detail": 15,
+        "wizard": 10,
+        "cutin": 11,
+        "inspection": 11
+      }
+    },
+    {
+      "listToDetailDom": 1078,
+      "listToDetailVisible": 1102,
+      "step1to2Dom": 1501,
+      "step1to2Visible": 1623,
+      "cutinVisible": 680,
+      "approveDone": 725,
+      "infinite": {
+        "list": 15,
+        "detail": 15,
+        "wizard": 10,
+        "cutin": 11,
+        "inspection": 11
+      }
+    },
+    {
+      "listToDetailDom": 1342,
+      "listToDetailVisible": 1422,
+      "step1to2Dom": 1322,
+      "step1to2Visible": 1505,
+      "cutinVisible": 503,
+      "approveDone": 672,
+      "infinite": {
+        "list": 15,
+        "detail": 15,
+        "wizard": 10,
+        "cutin": 11,
+        "inspection": 11
+      }
+    },
+    {
+      "listToDetailDom": 700,
+      "listToDetailVisible": 745,
+      "step1to2Dom": 1124,
+      "step1to2Visible": 1146,
+      "cutinVisible": 146,
+      "approveDone": 234,
+      "infinite": {
+        "list": 15,
+        "detail": 15,
+        "wizard": 10,
+        "cutin": 11,
+        "inspection": 11
+      }
+    },
+    {
+      "listToDetailDom": 713,
+      "listToDetailVisible": 749,
+      "step1to2Dom": 1368,
+      "step1to2Visible": 1432,
+      "cutinVisible": 321,
+      "approveDone": 360,
+      "infinite": {
+        "list": 15,
+        "detail": 15,
+        "wizard": 10,
+        "cutin": 11,
+        "inspection": 11
+      }
+    }
+  ],
+  "median": {
+    "listToDetailDom": 1040,
+    "listToDetailVisible": 1102,
+    "step1to2Dom": 1322,
+    "step1to2Visible": 1465,
+    "cutinVisible": 503,
+    "approveDone": 672
+  }
+}

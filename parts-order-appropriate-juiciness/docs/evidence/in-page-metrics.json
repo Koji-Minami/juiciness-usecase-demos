@@ -1,0 +1,29 @@
+{
+  "measuredAt": "2026-12-30T02:58:00.000Z",
+  "method": "ページ内で click() し、対象ノードが DOM に現れるまでを performance.now() と requestAnimationFrame で計測。5回実施。",
+  "viewport": "1280x800",
+  "locale": "ja-JP",
+  "baseline": {
+    "baseURL": "http://127.0.0.1:4173",
+    "listToDetailDomMs": [66, 17, 28, 52, 31],
+    "step1to2DomMs": [44, 41, 9, 9, 16],
+    "approveDoneMs": [7, 12, 7, 5, 13],
+    "median": { "listToDetailDomMs": 31, "step1to2DomMs": 16, "approveDoneMs": 7 }
+  },
+  "appropriate": {
+    "baseURL": "http://127.0.0.1:4175",
+    "listToDetailDomMs": [97, 93, 47, 137, 40],
+    "step1to2DomMs": [90, 40, 29, 62, 20],
+    "approveDoneMs": [366, 365, 388, 369, 371],
+    "median": { "listToDetailDomMs": 93, "step1to2DomMs": 40, "approveDoneMs": 369 },
+    "note": "approveDoneMs は擬似ロード 350ms 込み"
+  },
+  "max": {
+    "baseURL": "http://127.0.0.1:4174",
+    "listToDetailDomMs": [644, 525, 623, 553, 1462],
+    "step1to2DomMs": [919, 885, 990, 919, 1087],
+    "approveDoneMs": [124, 101, 79, 202, 403],
+    "median": { "listToDetailDomMs": 623, "step1to2DomMs": 919, "approveDoneMs": 124 },
+    "note": "max の承認完了判定は inspection-pending-banner / inline banner 待ちのため、標本側の演出完了とは一致しない場合がある"
+  }
+}
