@@ -1,0 +1,14 @@
+
+> portal-appropriate-juiciness@0.0.0 build
+> tsc -b && vite build
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 44 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.60 kB │ gzip:  0.42 kB
+dist/assets/index-CZCpNa-a.css   33.22 kB │ gzip:  6.81 kB
+dist/assets/index-CgsbmAJl.js   300.82 kB │ gzip: 96.15 kB
+
+✓ built in 299ms

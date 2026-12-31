@@ -30,9 +30,9 @@ UI **Juiciness**（操作感・リッチさ）を **通常版 / Max / Appropriat
 | [`portal-shared/`](./portal-shared/) | 共通データ | 記事20件・型・会社要約の正本 |
 | [`portal-baseline/`](./portal-baseline/) | 通常版 | 実装済み |
 | [`portal-max-juiciness/`](./portal-max-juiciness/) | Max Juiciness | 実装済み（悪いジューシーさの標本） |
-| `portal-appropriate-juiciness/` | Appropriate Juiciness | **未作成** |
+| [`portal-appropriate-juiciness/`](./portal-appropriate-juiciness/) | Appropriate Juiciness | 実装済み |
 
-開発ポート: baseline `5176` / max `5177`。
+開発ポート: baseline `5176` / max `5177` / appropriate `5178`。
 
 #### 起動・ビルド
 
@@ -52,6 +52,13 @@ npm install
 npm run dev      # http://127.0.0.1:5177
 npm run build
 npm run test:e2e
+
+# Appropriate Juiciness
+cd portal-appropriate-juiciness
+npm install
+npm run dev      # http://127.0.0.1:5178
+npm run build
+npm run test:e2e
 ```
 
 #### 共通データと `portalCarouselFeatured.ts`
@@ -60,11 +67,11 @@ npm run test:e2e
 
 | 正本（`portal-shared/`） | コピー先 |
 |--------------------------|----------|
-| `data/initialPortalArticles.ts` | `portal-baseline/src/data/` と `portal-max-juiciness/src/data/` |
+| `data/initialPortalArticles.ts` | `portal-baseline/src/data/`・`portal-max-juiciness/src/data/`・`portal-appropriate-juiciness/src/data/` |
 | `data/portalCompanyProfile.ts` | 同上 |
-| `types/portalArticle.ts` | `portal-baseline/src/types/` と `portal-max-juiciness/src/types/` |
+| `types/portalArticle.ts` | `portal-baseline/src/types/`・`portal-max-juiciness/src/types/`・`portal-appropriate-juiciness/src/types/` |
 
-`portal-shared/data/portalCarouselFeatured.ts` は **baseline 固有のカルーセル掲載定義** です。記事本文の正本ではなく、通常版トップのヒーローに載せる記事IDと画像パスを持ちます。`portal-baseline/src/data/portalCarouselFeatured.ts` へコピーして使います。
+`portal-shared/data/portalCarouselFeatured.ts` は **baseline 固有のカルーセル掲載定義** です。記事本文の正本ではなく、通常版トップのヒーローに載せる記事IDと画像パスを持ちます。`portal-baseline/src/data/portalCarouselFeatured.ts` と `portal-appropriate-juiciness/src/data/portalCarouselFeatured.ts` へコピーして使います。
 
 Max 版はこのファイルを使いません。緊急記事 `pa-2026-021` をカルーセルから外すなど、標本用の掲載セットは `portal-max-juiciness/src/data/carouselConfig.ts` に閉じます。
 
@@ -94,7 +101,7 @@ npm install
 npm run dev
 ```
 
-複数版を同時に動かすときは、推奨ポート（部品発注: 5173〜5175、ポータル: 5176〜5177）を使います。
+複数版を同時に動かすときは、推奨ポート（部品発注: 5173〜5175、ポータル: 5176〜5178）を使います。
 
 ## リポジトリの目的（実験）
 

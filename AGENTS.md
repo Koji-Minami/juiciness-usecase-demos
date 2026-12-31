@@ -16,6 +16,7 @@
 | ポータル共通データ | `portal-shared/` |
 | ポータル通常版 | `portal-baseline/` |
 | ポータル Max Juiciness | `portal-max-juiciness/` |
+| ポータル Appropriate Juiciness | `portal-appropriate-juiciness/` |
 
 ## コマンド（いずれも対象ディレクトリで実行）
 
